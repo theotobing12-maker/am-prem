@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>AM PREM GENE BY THEO</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-base: #050505; --bg-surface: rgba(20, 20, 20, 0.7); --bg-input: #0d0d0d;
+            --primary: #10b981; --primary-glow: rgba(16, 185, 129, 0.3);
+            --text-main: #f8fafc; --text-muted: #94a3b8; --border: rgba(255, 255, 255, 0.08);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background-color: var(--bg-base); color: var(--text-main); padding-bottom: 90px; overflow-x: hidden; background-image: radial-gradient(circle at 50% 0%, var(--primary-glow) 0%, transparent 50%); background-repeat: no-repeat; transition: background 0.3s; }
+        
+        #auth-screen { display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; animation: fadeIn 0.4s; }
+        .auth-card { width: 100%; max-width: 400px; background: var(--bg-surface); backdrop-filter: blur(16px); border: 1px solid var(--border); border-radius: 24px; padding: 30px; box-shadow: 0 8px 32px rgba(0,0,0,0.6); }
+        .auth-card h2 { text-align: center; font-size: 24px; font-weight: 800; margin-bottom: 5px; color: var(--primary); }
+        .auth-card p { text-align: center; color: var(--text-muted); font-size: 13px; margin-bottom: 25px; }
+        
+        #app-screen { display: none; }
+        header { display: flex; justify-content: space-between; align-items: center; padding: 24px 20px; position: sticky; top: 0; z-index: 10; background: rgba(5, 5, 5, 0.85); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
+        .brand h1 { font-size: 18px; font-weight: 800; letter-spacing: -0.5px; }
+        .brand p { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 2px; }
+        .profile-badge { width: 40px; height: 40px; border-radius: 50%; background: var(--bg-surface); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--primary); cursor: pointer; }
+        
+        .page-container { padding: 20px; animation: slideUp 0.4s ease-out; }
+        .page { display: none; } .page.active { display: block; }
+        
+        .card { background: var(--bg-surface); backdrop-filter: blur(16px); border: 1px solid var(--border); border-radius: 24px; padding: 24px; margin-bottom: 20px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4); }
+        .card h3 { font-size: 18px; font-weight: 700; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; }
+        .badge { font-size: 10px; padding: 4px 10px; border-radius: 20px; background: rgba(255, 255, 255, 0.1); color: var(--primary); font-weight: 700; border: 1px solid var(--primary); }
+        .desc { font-size: 13px; color: var(--text-muted); margin-bottom: 20px; line-height: 1.5; }
+        
+        .input-group { margin-bottom: 18px; }
+        .input-group label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 8px; font-weight: 600; }
+        .input-group input, .input-group select { width: 100%; padding: 16px; border-radius: 14px; border: 1px solid var(--border); background: var(--bg-input); color: #fff; font-size: 14px; outline: none; transition: all 0.3s; }
+        .input-group input:focus, .input-group select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-glow); }
+        
+        .btn { width: 100%; padding: 16px; border-radius: 14px; border: none; background: var(--primary); color: #000; font-weight: 800; font-size: 15px; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 15px var(--primary-glow); }
+        .btn:active { transform: scale(0.97); }
+        .btn-secondary { background: transparent; border: 1px solid var(--border); color: var(--text-main); box-shadow: none; margin-top: 12px; }
+        
+        .bottom-nav { position: fixed; bottom: 20px; left: 20px; right: 20px; background: rgba(15, 15, 15, 0.85); backdrop-filter: blur(20px); border: 1px solid var(--border); border-radius: 24px; display: flex; justify-content: space-around; padding: 12px 10px; z-index: 100; box-shadow: 0 10px 40px rgba(0,0,0,0.6); }
+        .nav-item { display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--text-muted); font-size: 10px; font-weight: 600; cursor: pointer; transition: all 0.3s; flex: 1; }
+        .nav-item.active { color: var(--primary); transform: translateY(-2px); }
+        
+        .alert { padding: 14px; border-radius: 12px; font-size: 13px; margin-top: 15px; display: none; text-align: center; font-weight: 600; }
+        .alert.error { background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.3); display: block; }
+        .alert.success { background: rgba(16, 185, 129, 0.1); color: var(--primary); border: 1px solid var(--primary); display: block; }
+        
+        .theme-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .theme-btn { padding: 12px; border-radius: 10px; border: none; font-weight: bold; cursor: pointer; color: #fff; }
+        
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <div id="auth-screen">
+        <div class="auth-card">
+            <h2 id="auth-title">Welcome Back</h2>
+            <p id="auth-subtitle">Login untuk mengakses AM PREM GENE</p>
+            
+            <div class="input-group">
+                <label>USERNAME</label>
+                <input type="text" id="auth-username" placeholder="Masukkan username">
+            </div>
+            <div class="input-group">
+                <label>PASSWORD</label>
+                <input type="password" id="auth-password" placeholder="Masukkan password">
+            </div>
+            
+            <button class="btn" id="btn-auth-submit" onclick="submitAuth()">Login</button>
+            <button class="btn btn-secondary" id="btn-auth-switch" onclick="toggleAuthMode()">Belum punya akun? Daftar</button>
+            
+            <div id="auth-alert" class="alert"></div>
+        </div>
+    </div>
+
+    <div id="app-screen">
+        <header>
+            <div class="brand">
+                <h1>AM PREM GENE</h1>
+                <p id="user-greeting">Halo, User</p>
+            </div>
+            <div class="profile-badge" onclick="logout()" title="Logout">X</div>
+        </header>
+
+        <div class="page-container">
+            <div id="page-beranda" class="page active">
+                <div class="card">
+                    <h3>Generator Premium <span class="badge">FREE</span></h3>
+                    <p class="desc">Masukkan email Alight Motion lo untuk mengaktifkan premium.</p>
+                    
+                    <div class="input-group">
+                        <label>EMAIL ALIGHT MOTION</label>
+                        <input type="email" id="email" placeholder="contoh@gmail.com">
+                    </div>
+                    <button class="btn" onclick="sendLink()">Kirim Magic Link</button>
+
+                    <div class="input-group" style="margin-top: 25px;">
+                        <label>PASTE MAGIC LINK</label>
+                        <input type="text" id="link" placeholder="https://alightcreative.com/...">
+                    </div>
+                    <button class="btn btn-secondary" onclick="activate()">Aktifkan Premium</button>
+                    <div id="status-box" class="alert"></div>
+                </div>
+            </div>
+
+            <div id="page-premium" class="page">
+                <div class="card">
+                    <h3>Status Akun</h3>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 15px; padding: 16px; background: rgba(255,255,255,0.02); border-radius: 12px; border: 1px solid var(--border);">
+                        <span style="color: var(--text-muted);">Role</span>
+                        <span style="color: var(--primary); font-weight: 700;" id="ui-role">USER</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 20px; padding: 16px; background: rgba(255,255,255,0.02); border-radius: 12px; border: 1px solid var(--border);">
+                        <span style="color: var(--text-muted);">Sisa Kuota</span>
+                        <span style="font-weight: 700;" id="ui-quota">5</span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="page-panduan" class="page">
+                <div class="card">
+                    <h3>Cara Pakai</h3>
+                    <p class="desc">1. Masukkan email.<br>2. Cek inbox email.<br>3. Copy link verifikasi.<br>4. Paste di Beranda, klik Aktifkan.</p>
+                </div>
+            </div>
+
+            <div id="page-rating" class="page">
+                <div class="card" style="text-align: center;">
+                    <h3>Beri Rating</h3>
+                    <div style="font-size: 36px; margin: 20px 0; color: var(--primary);">★★★★★</div>
+                    <button class="btn btn-secondary">Kirim Ulasan</button>
+                </div>
+            </div>
+
+            <div id="page-room" class="page">
+                <div class="card" style="height: 200px; display: flex; flex-direction: column; justify-content: center; align-items: center;">
+                    <h3>Live Chat</h3>
+                    <p class="desc">Fitur chat dalam tahap pengembangan.</p>
+                </div>
+            </div>
+
+            <div id="page-menu" class="page">
+                <div class="card">
+                    <h3>Pengaturan Tema</h3>
+                    <div class="theme-grid">
+                        <button class="theme-btn" style="background: #10b981;" onclick="setTheme('emerald')">Emerald</button>
+                        <button class="theme-btn" style="background: #8b5cf6;" onclick="setTheme('purple')">Purple</button>
+                        <button class="theme-btn" style="background: #ef4444;" onclick="setTheme('crimson')">Crimson</button>
+                        <button class="theme-btn" style="background: #3b82f6;" onclick="setTheme('ocean')">Ocean</button>
+                    </div>
+                </div>
+
+                <!-- PANEL OWNER -->
+                <div class="card" id="owner-panel" style="display: none; border: 1px solid var(--primary);">
+                    <h3>Owner Panel</h3>
+                    <p class="desc">Ubah role atau kuota user.</p>
+                    <div class="input-group">
+                        <label>USERNAME TARGET</label>
+                        <input type="text" id="target-user" placeholder="Cari username...">
+                    </div>
+                    <div class="input-group">
+                        <label>ROLE BARU</label>
+                        <select id="target-role">
+                            <option value="USER">USER</option>
+                            <option value="ADMIN">ADMIN</option>
+                            <option value="VIP">VIP</option>
+                        </select>
+                    </div>
+                    <button class="btn" onclick="updateUser()">Update User</button>
+                    <div id="owner-msg" class="alert"></div>
+                </div>
+
+                <div class="card">
+                    <button class="btn btn-secondary" style="margin-top: 0;" onclick="logout()">Logout Akun</button>
+                </div>
+            </div>
+        </div>
+
+        <nav class="bottom-nav">
+            <div class="nav-item active" onclick="switchPage('beranda', this)"><span>🏠</span><span>Beranda</span></div>
+            <div class="nav-item" onclick="switchPage('premium', this)"><span>💎</span><span>Premium</span></div>
+            <div class="nav-item" onclick="switchPage('panduan', this)"><span>📖</span><span>Panduan</span></div>
+            <div class="nav-item" onclick="switchPage('rating', this)"><span>⭐</span><span>Rating</span></div>
+            <div class="nav-item" onclick="switchPage('room', this)"><span>💬</span><span>Room</span></div>
+            <div class="nav-item" onclick="switchPage('menu', this)"><span>⚙️</span><span>Menu</span></div>
+        </nav>
+    </div>
+
+    <script>
+        let isLoginMode = true;
+        let currentUser = null;
+
+        function toggleAuthMode() {
+            isLoginMode = !isLoginMode;
+            document.getElementById('auth-title').innerText = isLoginMode ? 'Welcome Back' : 'Buat Akun Baru';
+            document.getElementById('auth-subtitle').innerText = isLoginMode ? 'Login untuk melanjutkan' : 'Daftar untuk mulai menggunakan';
+            document.getElementById('btn-auth-submit').innerText = isLoginMode ? 'Login' : 'Daftar';
+            document.getElementById('btn-auth-switch').innerText = isLoginMode ? 'Belum punya akun? Daftar' : 'Sudah punya akun? Login';
+            document.getElementById('auth-alert').className = 'alert';
+        }
+
+async function submitAuth() {
+    const u = document.getElementById('auth-username').value;
+    const p = document.getElementById('auth-password').value;
+    const alertBox = document.getElementById('auth-alert');
+    
+    if (!u || !p) { 
+        alertBox.className = 'alert error'; 
+        alertBox.innerText = 'Isi semua kolom!'; 
+        return; 
+    }
+
+    const endpoint = isLoginMode ? '/api/auth/login' : '/api/auth/register';
+    try {
+        const res = await fetch(endpoint, {
+            method: 'POST', 
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username: u, password: p })
+        });
+        const data = await res.json();
+        
+        if (res.ok) {
+            if (isLoginMode) {
+                localStorage.setItem('am_token', data.token);
+                loadApp(data.user);
+            } else {
+                alertBox.className = 'alert success'; 
+                alertBox.innerText = 'Berhasil daftar! Silakan login.';
+                toggleAuthMode();
+            }
+        } else {
+            alertBox.className = 'alert error'; 
+            alertBox.innerText = data.error;
+        }
+    } catch (e) { 
+        alertBox.className = 'alert error'; 
+        alertBox.innerText = 'Koneksi error'; 
+    }
+}
+        async function checkSession() {
+            try {
+                const res = await fetch('/api/auth/me');
+                if (res.ok) {
+                    const user = await res.json();
+                    loadApp(user);
+                }
+            } catch (e) {}
+        }
+
+        function loadApp(user) {
+            currentUser = user;
+            document.getElementById('auth-screen').style.display = 'none';
+            document.getElementById('app-screen').style.display = 'block';
+            document.getElementById('user-greeting').innerText = 'Halo, ' + user.username;
+            document.getElementById('ui-role').innerText = user.role;
+            document.getElementById('ui-quota').innerText = user.quota;
+            
+            if (user.role === 'OWNER') {
+                document.getElementById('owner-panel').style.display = 'block';
+            }
+        }
+
+        async function logout() {
+            await fetch('/api/auth/logout', { method: 'POST' });
+            location.reload();
+        }
+
+        function switchPage(pageId, navElement) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById('page-' + pageId).classList.add('active');
+            navElement.classList.add('active');
+            if(pageId === 'premium') checkSession(); 
+        }
+
+        function showStatus(msg, type) {
+            const box = document.getElementById('status-box');
+            box.className = 'alert ' + type;
+            box.innerText = msg;
+        }
+
+        async function sendLink() {
+            const email = document.getElementById('email').value;
+            if (!email) return showStatus('Email wajib diisi!', 'error');
+            showStatus('Mengirim...', 'success');
+            
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 120000); // 2 Menit
+
+            try {
+                const res = await fetch('/api/send-link', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email }), signal: controller.signal
+                });
+                clearTimeout(timeoutId);
+                const data = await res.json();
+                if (res.ok) showStatus('Berhasil! Cek inbox/spam email lo.', 'success');
+                else showStatus('Gagal: ' + data.error, 'error');
+            } catch (e) { showStatus('Koneksi lambat / timeout.', 'error'); }
+        }
+
+        async function activate() {
+            const email = document.getElementById('email').value;
+            const link = document.getElementById('link').value;
+            if (!email || !link) return showStatus('Isi email dan link!', 'error');
+            showStatus('Memproses...', 'success');
+
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 120000);
+
+            try {
+                const res = await fetch('/api/activate', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, link }), signal: controller.signal
+                });
+                clearTimeout(timeoutId);
+                const data = await res.json();
+                if (res.ok) {
+                    showStatus('SUKSES! Premium Aktif.', 'success');
+                    checkSession(); 
+                } else {
+                    showStatus('Gagal: ' + data.error, 'error');
+                }
+            } catch (e) { showStatus('Koneksi lambat / timeout.', 'error'); }
+        }
+
+        // --- OWNER LOGIC ---
+        async function updateUser() {
+            const targetUsername = document.getElementById('target-user').value;
+            const newRole = document.getElementById('target-role').value;
+            const msgBox = document.getElementById('owner-msg');
+
+            if (!targetUsername) return;
+            msgBox.className = 'alert'; 
+
+            try {
+                const res = await fetch('/api/owner/set-role', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ targetUsername, newRole })
+                });
+                const data = await res.json();
+                msgBox.className = 'alert ' + (res.ok ? 'success' : 'error');
+                msgBox.innerText = res.ok ? 'Berhasil update role!' : data.error;
+            } catch (e) {
+                msgBox.className = 'alert error'; msgBox.innerText = 'Koneksi gagal';
+            }
+        }
+
+        // --- THEME LOGIC ---
+        function setTheme(themeName) {
+            const root = document.documentElement;
+            if (themeName === 'emerald') {
+                root.style.setProperty('--primary', '#10b981');
+                root.style.setProperty('--primary-glow', 'rgba(16, 185, 129, 0.3)');
+            } else if (themeName === 'purple') {
+                root.style.setProperty('--primary', '#8b5cf6');
+                root.style.setProperty('--primary-glow', 'rgba(139, 92, 246, 0.3)');
+            } else if (themeName === 'crimson') {
+                root.style.setProperty('--primary', '#ef4444');
+                root.style.setProperty('--primary-glow', 'rgba(239, 68, 68, 0.3)');
+            } else if (themeName === 'ocean') {
+                root.style.setProperty('--primary', '#3b82f6');
+                root.style.setProperty('--primary-glow', 'rgba(59, 130, 246, 0.3)');
+            }
+            
+            fetch('/api/auth/theme', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ theme: themeName })
+            });
+        }
+
+        checkSession();
+    </script>
+</body>
+</html>
