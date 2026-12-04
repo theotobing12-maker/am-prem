@@ -32,15 +32,17 @@ module.exports = async (req, res) => {
         }
 
         if (action === 'login') {
-    const { data: user } = await supabase.from('users').select('*').eq('username', username).single();
-    
-    // Cek user ada atau nggak
-    if (!user) return res.status(401).json({ error: 'User tidak ditemukan' });
-    
-    // Cek password: kalau teks biasa cocok, atau kalau hash Bcrypt cocok
-    const isMatch = (password === user.password) || (await bcrypt.compare(password, user.password));
-    if (!isMatch) return res.status(401).json({ error: 'Password salah' });
-    
-    const token = jwt.sign({ id: user.id, role: user.role }, JWT_SECRET, { expiresIn: '7d' });
-    return res.json({ ok: true, token, user: { id: user.id, username: user.username, role: user.role, quota: user.quota } });
+            const { data: user } = await supabase.from('users').select('*').eq('username', username).single();
+            
+            // Cek user ada atau nggak
+            if (!user) return res.status(401).json({ error: 'User tidak ditemukan' });
+            
+            // Cek password: kalau teks biasa cocok, atau kalau hash Bcrypt cocok
+            const isMatch = (password === user.password) || (await bcrypt.compare(password, user.password));
+            if (!isMatch) return res.status(401).json({ error: 'Password salah' });
+            
+            const token = jwt.sign({ id: user.id, role: user.role }, JWT_SECRET, { expiresIn: '7d' });
+            return res.json({ ok: true, token, user: { id: user.id, username: user.username, role: user.role, quota: user.quota } });
         }
+    }
+};
