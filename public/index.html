@@ -217,12 +217,12 @@ async function submitAuth() {
         return; 
     }
 
-    const endpoint = isLoginMode ? '/api/auth/login' : '/api/auth/register';
+    const endpoint = '/api/auth';
     try {
         const res = await fetch(endpoint, {
             method: 'POST', 
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ username: u, password: p })
+            body: JSON.stringify({ action: isLoginMode ? 'login' : 'register', username: u, password: p })
         });
         const data = await res.json();
         
@@ -246,7 +246,7 @@ async function submitAuth() {
 }
         async function checkSession() {
             try {
-                const res = await fetch('/api/auth/me');
+                const res = await fetch('/api/auth?action=me');
                 if (res.ok) {
                     const user = await res.json();
                     loadApp(user);
