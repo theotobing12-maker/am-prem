@@ -3,55 +3,26 @@ const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
 
 const JWT_SECRET = process.env.JWT_SECRET || 'rahasia-negara';
-const cfg = {
-  key: 'AIzaSyDtG1AU22ErnQD60AzBAcaknySiz9_CEq0',
-  idt: 'https://www.googleapis.com/identitytoolkit/v3/relyingparty',
-  vfy: 'https://us-central1-alight-creative.cloudfunctions.net/verifyPurchase'
-}
+const BASE_URL = "https://am.noxxyrorr.biz.id";
 
-const dip = () => [crypto.randomInt(1,255), crypto.randomInt(0,255), crypto.randomInt(0,255), crypto.randomInt(1,255)].join('.')
-const sp = h => ({ ...h, 'x-forwarded-for': dip(), 'x-real-ip': dip(), 'client-ip': dip(), 'x-client-ip': dip(), 'x-originating-ip': dip(), 'x-cluster-client-ip': dip() })
-const h1 = { 'content-type': 'application/json', 'x-android-package': 'com.alightcreative.motion', 'x-android-cert': 'ECA6BF91B8715A6F810ED0BBFC65B6CD578F52A8', 'user-agent': 'dalvik/2.1.0 (linux; u; android 15)' }
-const h2 = { 'content-type': 'application/json; charset=utf-8', 'user-agent': 'okhttp/3.12.1' }
-const bad = e => { const d = e.response?.data; return d ? (typeof d === 'object' ? JSON.stringify(d) : String(d)) : e.message }
+const fp = () => crypto.randomBytes(16).toString('hex');
 
-async function link(email) {
-  const c1 = { identifier: email, continueUri: 'http://localhost' }
-  const c2 = { requestType: 6, email: email, androidInstallApp: true, canHandleCodeInApp: true, continueUrl: 'https://alightcreative.com', iosBundleId: 'com.alightcreative.motion', androidPackageName: 'com.alightcreative.motion', androidMinimumVersion: '585', clientType: 'CLIENT_TYPE_ANDROID' }
-  try {
-    await axios.post(`${cfg.idt}/createAuthUri?key=${cfg.key}`, c1, { headers: sp(h1) })
-    const r = await axios.post(`${cfg.idt}/getOobConfirmationCode?key=${cfg.key}`, c2, { headers: sp(h1) })
-    return { ok: true, r: r.data }
-  } catch (e) { return { ok: false, why: bad(e) } }
-}
+function client(deviceFP, vipKey = null) {
+    const headers = {
+        "Content-Type": "application/json",
+        "Accept": "application/json, text/plain, */*",
+        "Origin": BASE_URL,
+        "Referer": `${BASE_URL}/`,
+        "X-Device-FP": deviceFP,
+    };
+    if (vipKey) headers["X-VIP-Key"] = vipKey;
 
-function parseCode(raw) {
-  if (!raw) return null
-  let s = String(raw).replace(/&amp;/g, '&')
-  try { s = decodeURIComponent(s) } catch {}
-  try { const u = new URL(s); let c = u.searchParams.get('oobCode'); if (c) return c.replace(/[^a-zA-Z0-9_-]/g, '') } catch {}
-  const m = s.match(/oobCode=([a-zA-Z0-9_-]+)/i); if (m) return m[1]
-  const t = raw.trim(); if (/^[a-zA-Z0-9_-]{10,}$/.test(t) && !t.includes('://')) return t
-  return null
-}
-
-async function auth(email, raw) {
-  const c = parseCode(raw)
-  if (!c) return { ok: false, why: 'code gak ada' }
-  try {
-    const a = await axios.post(`${cfg.idt}/emailLinkSignin?key=${cfg.key}`, { email: email, oobCode: c, clientType: 'CLIENT_TYPE_ANDROID' }, { headers: sp(h1) })
-    return { ok: true, id: a.data.idToken, uid: a.data.localId }
-  } catch (e) { return { ok: false, why: bad(e) } }
-}
-
-async function pro(id) {
-  const o = 'neo-' + crypto.randomBytes(6).toString('hex')
-  const b = { data: { productId: 'am.full.sub.annual.19q4', token: 'mmgaobamlahbbeccfplmbkbb.AO-J1OzqG0or_GJJIx-ms8GrTm-jaglCRfhQSRPUZKpl2YspYS-oN7_94uv8RC5vQbvd_Ios2pPDStZ2n7F0hLE3FiOU7HS3R6Fquulv5xLXFECSv4ctElw', skuType: 'subs', orderId: o } }
-  const h = { ...h2, authorization: 'Bearer ' + id, 'firebase-instance-id-token': 'cSDnCyp3T-uwp07z3tL86T:APA91bFkmvvsHw5nnqa1SBFci-99DRsKClLiETdRrVcJjS5yBx1v_FbCb1d8WhBuea_zmwnYBktyTIzcRhN4b6uNOUur9wPc0gKXmJDoZic0LhNq5V2s0xI' }
-  try {
-    await axios.post(cfg.vfy, b, { headers: sp(h) })
-    return { ok: true, order: o }
-  } catch (e) { return { ok: false, why: bad(e) } }
+    return axios.create({
+        baseURL: BASE_URL,
+        timeout: 30000,
+        headers,
+        validateStatus: () => true,
+    });
 }
 
 module.exports = async (req, res) => {
@@ -66,15 +37,34 @@ module.exports = async (req, res) => {
     const { action, email, link: magicLink } = req.body;
 
     if (action === 'send') {
-        const r = await link(email);
-        if (r.ok) res.json({ ok: true });
-        else res.status(500).json({ error: r.why });
+        try {
+            const deviceFP = fp();
+            const { data } = await client(deviceFP).post("/api/send-link", { email });
+            
+            if (!data?.ok) return res.status(400).json({ error: data?.message || "Gagal kirim link" });
+            
+            // Kita kirim cookie dan FP ke frontend biar bisa dipake pas verifikasi
+            res.json({ ok: true, cookie: data.cookie, fp: deviceFP });
+        } catch (e) {
+            res.status(500).json({ error: e.message });
+        }
     } 
     else if (action === 'activate') {
-        const v = await auth(email, magicLink);
-        if (!v.ok) return res.status(400).json({ error: v.why });
-        const q = await pro(v.id);
-        if (!q.ok) return res.status(400).json({ error: q.why });
-        res.json({ ok: true, order: q.order });
+        // Frontend harus ngirim cookie dan fp juga (kita akalin nanti di HTML)
+        const { cookie, fp } = req.body; 
+        
+        try {
+            const { data } = await client(fp).post("/api/verify-link", { 
+                email, 
+                magicLink, 
+                cookie 
+            });
+            
+            if (!data?.ok) return res.status(400).json({ error: data?.message || "Verifikasi gagal" });
+            
+            res.json({ ok: true, userData: data.userData });
+        } catch (e) {
+            res.status(500).json({ error: e.message });
+        }
     }
 };
