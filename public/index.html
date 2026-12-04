@@ -286,24 +286,32 @@ async function submitAuth() {
             box.innerText = msg;
         }
 
-        async function sendLink() {
-            const email = document.getElementById('email').value;
-            if (!email) return showStatus('Email wajib diisi!', 'error');
-            showStatus('Mengirim...', 'success');
-            
-            const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 120000); // 2 Menit
+        async function activate() {
+    const email = document.getElementById('email').value;
+    const link = document.getElementById('link').value;
+    if (!email || !link) return showStatus('Isi email dan link!', 'error');
+    
+    const cookie = localStorage.getItem('am_cookie');
+    const fp = localStorage.getItem('am_fp');
+    
+    if (!cookie || !fp) return showStatus('Sesi habis. Klik "Kirim Magic Link" dulu.', 'error');
 
-            try {
-                const res = await fetch('/api/send-link', {
-                    method: 'POST', headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ email }), signal: controller.signal
-                });
-                clearTimeout(timeoutId);
-                const data = await res.json();
-                if (res.ok) showStatus('Berhasil! Cek inbox/spam email lo.', 'success');
-                else showStatus('Gagal: ' + data.error, 'error');
-            } catch (e) { showStatus('Koneksi lambat / timeout.', 'error'); }
+    showStatus('Memproses...', 'success');
+    try {
+        const token = localStorage.getItem('am_token');
+        const res = await fetch('/api/bypass', {
+            method: 'POST', 
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+            body: JSON.stringify({ action: 'activate', email, magicLink: link, cookie, fp })
+        });
+        const data = await res.json();
+        
+        if (res.ok) {
+            showStatus(`SUKSES! Premium Aktif untuk ${data.userData?.email || email}.`, 'success');
+        } else {
+            showStatus('Gagal: ' + data.error, 'error');
+        }
+    } catch (e) { showStatus('Koneksi gagal.', 'error'); }
         }
 
         async function activate() {
