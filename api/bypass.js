@@ -6,6 +6,7 @@ const JWT_SECRET = process.env.JWT_SECRET || 'rahasia-negara';
 const BASE_URL = "https://am.noxxyrorr.biz.id";
 
 const fp = () => crypto.randomBytes(16).toString('hex');
+const dip = () => [crypto.randomInt(1,255), crypto.randomInt(0,255), crypto.randomInt(0,255), crypto.randomInt(1,255)].join('.')
 
 function client(deviceFP, vipKey = null) {
     const headers = {
@@ -14,6 +15,9 @@ function client(deviceFP, vipKey = null) {
         "Origin": BASE_URL,
         "Referer": `${BASE_URL}/`,
         "X-Device-FP": deviceFP,
+        "x-forwarded-for": dip(),
+        "x-real-ip": dip(),
+        "user-agent": "Mozilla/5.0 (Linux; Android 13; SM-S918B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/116.0.0.0 Mobile Safari/537.36"
     };
     if (vipKey) headers["X-VIP-Key"] = vipKey;
 
@@ -43,14 +47,12 @@ module.exports = async (req, res) => {
             
             if (!data?.ok) return res.status(400).json({ error: data?.message || "Gagal kirim link" });
             
-            // Kita kirim cookie dan FP ke frontend biar bisa dipake pas verifikasi
             res.json({ ok: true, cookie: data.cookie, fp: deviceFP });
         } catch (e) {
             res.status(500).json({ error: e.message });
         }
     } 
     else if (action === 'activate') {
-        // Frontend harus ngirim cookie dan fp juga (kita akalin nanti di HTML)
         const { cookie, fp } = req.body; 
         
         try {
