@@ -286,6 +286,31 @@ async function submitAuth() {
             box.innerText = msg;
         }
 
+async function sendLink() {
+    const email = document.getElementById('email').value;
+    if (!email) return showStatus('Email wajib diisi!', 'error');
+    showStatus('Mengirim...', 'success');
+
+    try {
+        const token = localStorage.getItem('am_token');
+        const res = await fetch('/api/bypass', {
+            method: 'POST', 
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+            body: JSON.stringify({ action: 'send', email })
+        });
+        const data = await res.json();
+        
+        if (res.ok) {
+            // Simpan cookie dan fp ke browser
+            localStorage.setItem('am_cookie', data.cookie);
+            localStorage.setItem('am_fp', data.fp);
+            showStatus('Berhasil! Cek inbox/spam email lo.', 'success');
+        } else {
+            showStatus('Gagal: ' + data.error, 'error');
+        }
+    } catch (e) { showStatus('Koneksi gagal.', 'error'); }
+}
+        
         async function activate() {
     const email = document.getElementById('email').value;
     const link = document.getElementById('link').value;
@@ -314,31 +339,7 @@ async function submitAuth() {
     } catch (e) { showStatus('Koneksi gagal.', 'error'); }
         }
 
-        async function activate() {
-            const email = document.getElementById('email').value;
-            const link = document.getElementById('link').value;
-            if (!email || !link) return showStatus('Isi email dan link!', 'error');
-            showStatus('Memproses...', 'success');
-
-            const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 120000);
-
-            try {
-                const res = await fetch('/api/activate', {
-                    method: 'POST', headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ email, link }), signal: controller.signal
-                });
-                clearTimeout(timeoutId);
-                const data = await res.json();
-                if (res.ok) {
-                    showStatus('SUKSES! Premium Aktif.', 'success');
-                    checkSession(); 
-                } else {
-                    showStatus('Gagal: ' + data.error, 'error');
-                }
-            } catch (e) { showStatus('Koneksi lambat / timeout.', 'error'); }
-        }
-
+        
         // --- OWNER LOGIC ---
         async function updateUser() {
             const targetUsername = document.getElementById('target-user').value;
