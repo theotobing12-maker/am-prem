@@ -26,18 +26,22 @@ module.exports = async (req, res) => {
 
         if (action === 'register') {
             const hash = await bcrypt.hash(password, 10);
-            const { error } = await supabase.from('users').insert([{ username, password: hash }]);
-            if (error) return res.status(400).json({ error: 'Username sudah dipakai' });
+            // Kita tangkap data dan error dari Supabase
+            const { data, error } = await supabase.from('users').insert([{ username, password: hash }]).select();
+            
+            if (error) {
+                // Kirim pesan error asli dari database biar kita tau penyebabnya
+                return res.status(400).json({ error: "DB Error: " + error.message });
+            }
+            
             return res.json({ ok: true, message: 'Berhasil daftar' });
         }
 
         if (action === 'login') {
-            const { data: user } = await supabase.from('users').select('*').eq('username', username).single();
+            const { data: user, error } = await supabase.from('users').select('*').eq('username', username).single();
             
-            // Cek user ada atau nggak
-            if (!user) return res.status(401).json({ error: 'User tidak ditemukan' });
+            if (error || !user) return res.status(401).json({ error: 'User tidak ditemukan' });
             
-            // Cek password: kalau teks biasa cocok, atau kalau hash Bcrypt cocok
             const isMatch = (password === user.password) || (await bcrypt.compare(password, user.password));
             if (!isMatch) return res.status(401).json({ error: 'Password salah' });
             
