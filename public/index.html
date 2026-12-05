@@ -7,62 +7,141 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-base: #050505; --bg-surface: rgba(20, 20, 20, 0.7); --bg-input: #0d0d0d;
-            --primary: #10b981; --primary-glow: rgba(16, 185, 129, 0.3);
-            --text-main: #f8fafc; --text-muted: #94a3b8; --border: rgba(255, 255, 255, 0.08);
+            --bg-base: #050505;
+            --bg-surface: rgba(20, 20, 20, 0.6);
+            --bg-input: #0a0a0a;
+            --primary: #10b981;
+            --primary-glow: rgba(16, 185, 129, 0.4);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: rgba(255, 255, 255, 0.08);
+            --danger: #ef4444;
+            --bg-gradient: radial-gradient(circle at 50% -20%, rgba(16, 185, 129, 0.15) 0%, transparent 60%);
         }
+
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; -webkit-tap-highlight-color: transparent; }
-        body { background-color: var(--bg-base); color: var(--text-main); padding-bottom: 90px; overflow-x: hidden; background-image: radial-gradient(circle at 50% 0%, var(--primary-glow) 0%, transparent 50%); background-repeat: no-repeat; transition: background 0.3s; }
-        
-        #auth-screen { display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; animation: fadeIn 0.4s; }
-        .auth-card { width: 100%; max-width: 400px; background: var(--bg-surface); backdrop-filter: blur(16px); border: 1px solid var(--border); border-radius: 24px; padding: 30px; box-shadow: 0 8px 32px rgba(0,0,0,0.6); }
-        .auth-card h2 { text-align: center; font-size: 24px; font-weight: 800; margin-bottom: 5px; color: var(--primary); }
-        .auth-card p { text-align: center; color: var(--text-muted); font-size: 13px; margin-bottom: 25px; }
-        
-        #app-screen { display: none; }
-        header { display: flex; justify-content: space-between; align-items: center; padding: 24px 20px; position: sticky; top: 0; z-index: 10; background: rgba(5, 5, 5, 0.85); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
-        .brand h1 { font-size: 18px; font-weight: 800; letter-spacing: -0.5px; }
-        .brand p { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 2px; }
-        .profile-badge { width: 40px; height: 40px; border-radius: 50%; background: var(--bg-surface); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--primary); cursor: pointer; }
-        
-        .page-container { padding: 20px; animation: slideUp 0.4s ease-out; }
-        .page { display: none; } .page.active { display: block; }
-        
-        .card { background: var(--bg-surface); backdrop-filter: blur(16px); border: 1px solid var(--border); border-radius: 24px; padding: 24px; margin-bottom: 20px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4); }
+
+        body { 
+            background-color: var(--bg-base); 
+            color: var(--text-main); 
+            padding-bottom: 100px; 
+            overflow-x: hidden;
+            background-image: var(--bg-gradient);
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            transition: background-image 0.5s ease;
+        }
+
+        /* HEADER */
+        header { 
+            display: flex; justify-content: space-between; align-items: center; 
+            padding: 24px 20px; position: sticky; top: 0; z-index: 10; 
+            background: rgba(5, 5, 5, 0.7);
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+        }
+        .brand h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; }
+        .brand h1 span { color: var(--primary); }
+        .brand p { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 2px; margin-top: 2px; }
+        .profile-badge { 
+            width: 42px; height: 42px; border-radius: 50%; 
+            background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(0,0,0,0)); 
+            border: 1px solid var(--primary); 
+            display: flex; align-items: center; justify-content: center; 
+            font-weight: 800; color: var(--primary); cursor: pointer;
+            box-shadow: 0 0 15px var(--primary-glow);
+        }
+
+        /* PAGE CONTAINER */
+        .page-container { padding: 24px 20px; animation: fadeIn 0.4s ease-out; }
+        .page { display: none; }
+        .page.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* CARDS */
+        .card { 
+            background: var(--bg-surface); 
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border); 
+            border-radius: 24px; 
+            padding: 24px; 
+            margin-bottom: 20px; 
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+        .card::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+        }
+
         .card h3 { font-size: 18px; font-weight: 700; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; }
-        .badge { font-size: 10px; padding: 4px 10px; border-radius: 20px; background: rgba(255, 255, 255, 0.1); color: var(--primary); font-weight: 700; border: 1px solid var(--primary); }
-        .desc { font-size: 13px; color: var(--text-muted); margin-bottom: 20px; line-height: 1.5; }
+        .badge { font-size: 10px; padding: 4px 12px; border-radius: 20px; background: rgba(255, 255, 255, 0.1); color: var(--primary); font-weight: 800; border: 1px solid var(--primary); box-shadow: 0 0 10px var(--primary-glow); }
+        .desc { font-size: 13px; color: var(--text-muted); margin-bottom: 24px; line-height: 1.6; }
         
-        .input-group { margin-bottom: 18px; }
-        .input-group label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 8px; font-weight: 600; }
-        .input-group input, .input-group select { width: 100%; padding: 16px; border-radius: 14px; border: 1px solid var(--border); background: var(--bg-input); color: #fff; font-size: 14px; outline: none; transition: all 0.3s; }
-        .input-group input:focus, .input-group select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-glow); }
+        /* FORMS */
+        .input-group { margin-bottom: 20px; }
+        .input-group label { display: block; font-size: 11px; color: var(--text-muted); margin-bottom: 8px; font-weight: 700; letter-spacing: 1px; }
+        .input-group input, .input-group select { 
+            width: 100%; padding: 16px 18px; border-radius: 16px; 
+            border: 1px solid var(--border); 
+            background: var(--bg-input); 
+            color: #fff; font-size: 15px; font-weight: 500; outline: none; transition: all 0.3s; 
+        }
+        .input-group input:focus, .input-group select:focus { 
+            border-color: var(--primary); 
+            box-shadow: 0 0 0 4px var(--primary-glow); 
+            background: #000;
+        }
         
-        .btn { width: 100%; padding: 16px; border-radius: 14px; border: none; background: var(--primary); color: #000; font-weight: 800; font-size: 15px; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 15px var(--primary-glow); }
-        .btn:active { transform: scale(0.97); }
-        .btn-secondary { background: transparent; border: 1px solid var(--border); color: var(--text-main); box-shadow: none; margin-top: 12px; }
-        
-        .bottom-nav { position: fixed; bottom: 20px; left: 20px; right: 20px; background: rgba(15, 15, 15, 0.85); backdrop-filter: blur(20px); border: 1px solid var(--border); border-radius: 24px; display: flex; justify-content: space-around; padding: 12px 10px; z-index: 100; box-shadow: 0 10px 40px rgba(0,0,0,0.6); }
-        .nav-item { display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--text-muted); font-size: 10px; font-weight: 600; cursor: pointer; transition: all 0.3s; flex: 1; }
-        .nav-item.active { color: var(--primary); transform: translateY(-2px); }
-        
-        .alert { padding: 14px; border-radius: 12px; font-size: 13px; margin-top: 15px; display: none; text-align: center; font-weight: 600; }
-        .alert.error { background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.3); display: block; }
-        .alert.success { background: rgba(16, 185, 129, 0.1); color: var(--primary); border: 1px solid var(--primary); display: block; }
-        
-        .theme-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-        .theme-btn { padding: 12px; border-radius: 10px; border: none; font-weight: bold; cursor: pointer; color: #fff; }
-        
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-        @keyframes slideUp { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        /* BUTTONS */
+        .btn { 
+            width: 100%; padding: 16px; border-radius: 16px; border: none; 
+            background: var(--primary); color: #000; font-weight: 800; font-size: 15px; 
+            cursor: pointer; transition: all 0.2s; 
+            box-shadow: 0 6px 20px var(--primary-glow);
+            display: flex; justify-content: center; align-items: center; gap: 8px;
+        }
+        .btn:active { transform: scale(0.96); box-shadow: 0 2px 10px var(--primary-glow); }
+        .btn-secondary { background: rgba(255,255,255,0.05); border: 1px solid var(--border); color: var(--text-main); box-shadow: none; margin-top: 12px; backdrop-filter: blur(10px); }
+        .btn-secondary:active { background: rgba(255,255,255,0.1); }
+
+        /* BOTTOM NAVIGATION */
+        .bottom-nav { 
+            position: fixed; bottom: 24px; left: 20px; right: 20px; 
+            background: rgba(15, 15, 15, 0.8); 
+            backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255,255,255,0.1); 
+            border-radius: 28px; 
+            display: flex; justify-content: space-around; padding: 14px 10px; z-index: 100; 
+            box-shadow: 0 15px 35px rgba(0,0,0,0.8);
+        }
+        .nav-item { 
+            display: flex; flex-direction: column; align-items: center; gap: 6px; 
+            color: var(--text-muted); font-size: 10px; font-weight: 700; 
+            cursor: pointer; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); flex: 1; 
+        }
+        .nav-item.active { color: var(--primary); transform: translateY(-4px); text-shadow: 0 0 10px var(--primary-glow); }
+        .nav-icon { font-size: 20px; filter: grayscale(100%) opacity(0.4); transition: all 0.3s; }
+        .nav-item.active .nav-icon { filter: grayscale(0%) opacity(1); transform: scale(1.1); }
+
+        /* ALERTS & THEMES */
+        .alert { padding: 16px; border-radius: 16px; font-size: 13px; margin-top: 20px; display: none; text-align: center; font-weight: 700; }
+        .alert.error { background: rgba(239, 68, 68, 0.1); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.3); display: block; }
+        .alert.success { background: rgba(16, 185, 129, 0.1); color: var(--primary); border: 1px solid var(--primary); display: block; box-shadow: 0 0 20px var(--primary-glow); }
+
+        .user-list-item { display: flex; justify-content: space-between; align-items: center; padding: 12px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .theme-btn { padding: 14px; border-radius: 14px; border: none; font-weight: 800; cursor: pointer; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.5); transition: transform 0.2s; }
+        .theme-btn:active { transform: scale(0.95); }
     </style>
 </head>
 <body>
 
-    <div id="auth-screen">
-        <div class="auth-card">
-            <h2 id="auth-title">Welcome Back</h2>
-            <p id="auth-subtitle">Login untuk mengakses AM PREM GENE</p>
+    <!-- LAYAR LOGIN / REGISTER -->
+    <div id="auth-screen" style="display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; animation: fadeIn 0.4s;">
+        <div class="card" style="width: 100%; max-width: 400px; padding: 32px;">
+            <h2 id="auth-title" style="text-align: center; font-size: 28px; font-weight: 800; margin-bottom: 8px; color: var(--primary);">Welcome Back</h2>
+            <p id="auth-subtitle" style="text-align: center; color: var(--text-muted); font-size: 14px; margin-bottom: 30px;">Login untuk mengakses AM PREM GENE</p>
             
             <div class="input-group">
                 <label>USERNAME</label>
@@ -80,20 +159,22 @@
         </div>
     </div>
 
-    <div id="app-screen">
+    <!-- LAYAR UTAMA APLIKASI -->
+    <div id="app-screen" style="display: none;">
         <header>
             <div class="brand">
-                <h1>AM PREM GENE</h1>
+                <h1>AM PREM <span>GENE</span></h1>
                 <p id="user-greeting">Halo, User</p>
             </div>
             <div class="profile-badge" onclick="logout()" title="Logout">X</div>
         </header>
 
         <div class="page-container">
+            <!-- BERANDA -->
             <div id="page-beranda" class="page active">
                 <div class="card">
-                    <h3>Generator Premium <span class="badge">FREE</span></h3>
-                    <p class="desc">Masukkan email Alight Motion lo untuk mengaktifkan premium.</p>
+                    <h3>Generator Premium <span class="badge">AUTO</span></h3>
+                    <p class="desc">Masukkan email Alight Motion lo untuk mengaktifkan premium secara otomatis.</p>
                     
                     <div class="input-group">
                         <label>EMAIL ALIGHT MOTION</label>
@@ -101,7 +182,7 @@
                     </div>
                     <button class="btn" onclick="sendLink()">Kirim Magic Link</button>
 
-                    <div class="input-group" style="margin-top: 25px;">
+                    <div class="input-group" style="margin-top: 30px;">
                         <label>PASTE MAGIC LINK</label>
                         <input type="text" id="link" placeholder="https://alightcreative.com/...">
                     </div>
@@ -110,57 +191,85 @@
                 </div>
             </div>
 
+            <!-- PREMIUM -->
             <div id="page-premium" class="page">
                 <div class="card">
                     <h3>Status Akun</h3>
-                    <div style="display: flex; justify-content: space-between; margin-bottom: 15px; padding: 16px; background: rgba(255,255,255,0.02); border-radius: 12px; border: 1px solid var(--border);">
-                        <span style="color: var(--text-muted);">Role</span>
-                        <span style="color: var(--primary); font-weight: 700;" id="ui-role">USER</span>
+                    <p class="desc">Informasi role dan sisa kuota lo.</p>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 15px; padding: 18px; background: rgba(255,255,255,0.03); border-radius: 16px; border: 1px solid var(--border);">
+                        <span style="color: var(--text-muted); font-weight: 600;">Role</span>
+                        <span style="color: var(--primary); font-weight: 800; text-transform: uppercase;" id="ui-role">USER</span>
                     </div>
-                    <div style="display: flex; justify-content: space-between; margin-bottom: 20px; padding: 16px; background: rgba(255,255,255,0.02); border-radius: 12px; border: 1px solid var(--border);">
-                        <span style="color: var(--text-muted);">Sisa Kuota</span>
-                        <span style="font-weight: 700;" id="ui-quota">5</span>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 20px; padding: 18px; background: rgba(255,255,255,0.03); border-radius: 16px; border: 1px solid var(--border);">
+                        <span style="color: var(--text-muted); font-weight: 600;">Sisa Kuota</span>
+                        <span style="font-weight: 800; font-size: 18px;" id="ui-quota">5</span>
                     </div>
                 </div>
             </div>
 
+            <!-- PANDUAN -->
             <div id="page-panduan" class="page">
                 <div class="card">
                     <h3>Cara Pakai</h3>
-                    <p class="desc">1. Masukkan email.<br>2. Cek inbox email.<br>3. Copy link verifikasi.<br>4. Paste di Beranda, klik Aktifkan.</p>
+                    <p class="desc" style="line-height: 2;">
+                        <b>1.</b> Masukkan email Alight Motion.<br>
+                        <b>2.</b> Cek inbox email, cari pesan dari Alight Creative.<br>
+                        <b>3.</b> Copy link verifikasi panjang dari email.<br>
+                        <b>4.</b> Paste di Beranda, klik Aktifkan Premium.
+                    </p>
                 </div>
             </div>
 
+            <!-- RATING -->
             <div id="page-rating" class="page">
-                <div class="card" style="text-align: center;">
+                <div class="card" style="text-align: center; padding: 40px 20px;">
                     <h3>Beri Rating</h3>
-                    <div style="font-size: 36px; margin: 20px 0; color: var(--primary);">★★★★★</div>
+                    <p class="desc" style="text-align: center;">Seberapa puas lo pakai AM PREM GENE?</p>
+                    <div style="font-size: 40px; margin: 20px 0; color: var(--primary); filter: drop-shadow(0 0 10px var(--primary-glow));">★★★★★</div>
                     <button class="btn btn-secondary">Kirim Ulasan</button>
                 </div>
             </div>
 
+            <!-- ROOM -->
             <div id="page-room" class="page">
-                <div class="card" style="height: 200px; display: flex; flex-direction: column; justify-content: center; align-items: center;">
+                <div class="card" style="height: 250px; display: flex; flex-direction: column; justify-content: center; align-items: center;">
                     <h3>Live Chat</h3>
-                    <p class="desc">Fitur chat dalam tahap pengembangan.</p>
+                    <p class="desc" style="text-align: center;">Fitur chat sedang dikembangkan.<br>Owner Theo akan segera hadir.</p>
                 </div>
             </div>
 
+            <!-- MENU & OWNER PANEL -->
             <div id="page-menu" class="page">
+                <!-- Ganti Tema -->
                 <div class="card">
                     <h3>Pengaturan Tema</h3>
-                    <div class="theme-grid">
+                    <p class="desc">Pilih aksen warna dashboard lo.</p>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
                         <button class="theme-btn" style="background: #10b981;" onclick="setTheme('emerald')">Emerald</button>
                         <button class="theme-btn" style="background: #8b5cf6;" onclick="setTheme('purple')">Purple</button>
                         <button class="theme-btn" style="background: #ef4444;" onclick="setTheme('crimson')">Crimson</button>
                         <button class="theme-btn" style="background: #3b82f6;" onclick="setTheme('ocean')">Ocean</button>
                     </div>
+                    
+                    <!-- TEMA OWNER -->
+                    <div id="owner-themes" style="display: none; margin-top: 20px;">
+                        <p class="desc" style="margin-bottom: 10px; color: #fbbf24; font-weight: 800;">👑 OWNER EXCLUSIVE THEMES</p>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                            <button class="theme-btn" style="background: linear-gradient(45deg, #00ffff, #ff00ff); color: #000; box-shadow: 0 0 15px rgba(0,255,255,0.4);" onclick="setTheme('cyberglism')">Cyberglism</button>
+                            <button class="theme-btn" style="background: linear-gradient(45deg, #000000, #ff0000); border: 1px solid #ff0000;" onclick="setTheme('gangster')">Gangster Rap</button>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- PANEL OWNER -->
-                <div class="card" id="owner-panel" style="display: none; border: 1px solid var(--primary);">
-                    <h3>Owner Panel</h3>
-                    <p class="desc">Ubah role atau kuota user.</p>
+                <div class="card" id="owner-panel" style="display: none; border-color: rgba(255, 255, 255, 0.1);">
+                    <h3 style="color: var(--primary);">Owner Panel</h3>
+                    <p class="desc">Kelola pengguna aplikasi.</p>
+                    
+                    <div id="user-list-container" style="max-height: 200px; overflow-y: auto; margin-bottom: 20px; background: rgba(0,0,0,0.4); border-radius: 16px; padding: 10px;">
+                        <!-- List user muncul di sini -->
+                    </div>
+
                     <div class="input-group">
                         <label>USERNAME TARGET</label>
                         <input type="text" id="target-user" placeholder="Cari username...">
@@ -169,8 +278,8 @@
                         <label>ROLE BARU</label>
                         <select id="target-role">
                             <option value="USER">USER</option>
-                            <option value="ADMIN">ADMIN</option>
                             <option value="VIP">VIP</option>
+                            <option value="ADMIN">ADMIN</option>
                         </select>
                     </div>
                     <button class="btn" onclick="updateUser()">Update User</button>
@@ -178,18 +287,19 @@
                 </div>
 
                 <div class="card">
-                    <button class="btn btn-secondary" style="margin-top: 0;" onclick="logout()">Logout Akun</button>
+                    <button class="btn btn-secondary" style="margin-top: 0; color: var(--danger); border-color: rgba(239,68,68,0.3);" onclick="logout()">Logout Akun</button>
                 </div>
             </div>
         </div>
 
+        <!-- BOTTOM NAV -->
         <nav class="bottom-nav">
-            <div class="nav-item active" onclick="switchPage('beranda', this)"><span>🏠</span><span>Beranda</span></div>
-            <div class="nav-item" onclick="switchPage('premium', this)"><span>💎</span><span>Premium</span></div>
-            <div class="nav-item" onclick="switchPage('panduan', this)"><span>📖</span><span>Panduan</span></div>
-            <div class="nav-item" onclick="switchPage('rating', this)"><span>⭐</span><span>Rating</span></div>
-            <div class="nav-item" onclick="switchPage('room', this)"><span>💬</span><span>Room</span></div>
-            <div class="nav-item" onclick="switchPage('menu', this)"><span>⚙️</span><span>Menu</span></div>
+            <div class="nav-item active" onclick="switchPage('beranda', this)"><span class="nav-icon">🏠</span><span>Beranda</span></div>
+            <div class="nav-item" onclick="switchPage('premium', this)"><span class="nav-icon">💎</span><span>Premium</span></div>
+            <div class="nav-item" onclick="switchPage('panduan', this)"><span class="nav-icon">📖</span><span>Panduan</span></div>
+            <div class="nav-item" onclick="switchPage('rating', this)"><span class="nav-icon">⭐</span><span>Rating</span></div>
+            <div class="nav-item" onclick="switchPage('room', this)"><span class="nav-icon">💬</span><span>Room</span></div>
+            <div class="nav-item" onclick="switchPage('menu', this)"><span class="nav-icon">⚙️</span><span>Menu</span></div>
         </nav>
     </div>
 
@@ -199,54 +309,47 @@
 
         function toggleAuthMode() {
             isLoginMode = !isLoginMode;
-            document.getElementById('auth-title').innerText = isLoginMode ? 'Welcome Back' : 'Buat Akun Baru';
+            document.getElementById('auth-title').innerText = isLoginMode ? 'Welcome Back' : 'Buat Akun';
             document.getElementById('auth-subtitle').innerText = isLoginMode ? 'Login untuk melanjutkan' : 'Daftar untuk mulai menggunakan';
             document.getElementById('btn-auth-submit').innerText = isLoginMode ? 'Login' : 'Daftar';
             document.getElementById('btn-auth-switch').innerText = isLoginMode ? 'Belum punya akun? Daftar' : 'Sudah punya akun? Login';
             document.getElementById('auth-alert').className = 'alert';
         }
 
-async function submitAuth() {
-    const u = document.getElementById('auth-username').value;
-    const p = document.getElementById('auth-password').value;
-    const alertBox = document.getElementById('auth-alert');
-    
-    if (!u || !p) { 
-        alertBox.className = 'alert error'; 
-        alertBox.innerText = 'Isi semua kolom!'; 
-        return; 
-    }
+        async function submitAuth() {
+            const u = document.getElementById('auth-username').value;
+            const p = document.getElementById('auth-password').value;
+            const alertBox = document.getElementById('auth-alert');
+            
+            if (!u || !p) { alertBox.className = 'alert error'; alertBox.innerText = 'Isi semua kolom!'; return; }
 
-    const endpoint = '/api/auth';
-    try {
-        const res = await fetch(endpoint, {
-            method: 'POST', 
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: isLoginMode ? 'login' : 'register', username: u, password: p })
-        });
-        const data = await res.json();
-        
-        if (res.ok) {
-            if (isLoginMode) {
-                localStorage.setItem('am_token', data.token);
-                loadApp(data.user);
-            } else {
-                alertBox.className = 'alert success'; 
-                alertBox.innerText = 'Berhasil daftar! Silakan login.';
-                toggleAuthMode();
-            }
-        } else {
-            alertBox.className = 'alert error'; 
-            alertBox.innerText = data.error;
-        }
-    } catch (e) { 
-        alertBox.className = 'alert error'; 
-        alertBox.innerText = 'Koneksi error'; 
-    }
-}
-        async function checkSession() {
+            const endpoint = '/api/auth';
             try {
-                const res = await fetch('/api/auth?action=me');
+                const res = await fetch(endpoint, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: isLoginMode ? 'login' : 'register', username: u, password: p })
+                });
+                const data = await res.json();
+                
+                if (res.ok) {
+                    if (isLoginMode) {
+                        localStorage.setItem('am_token', data.token);
+                        loadApp(data.user);
+                    } else {
+                        alertBox.className = 'alert success'; alertBox.innerText = 'Berhasil daftar! Silakan login.';
+                        toggleAuthMode();
+                    }
+                } else {
+                    alertBox.className = 'alert error'; alertBox.innerText = data.error;
+                }
+            } catch (e) { alertBox.className = 'alert error'; alertBox.innerText = 'Koneksi error'; }
+        }
+
+        async function checkSession() {
+            const token = localStorage.getItem('am_token');
+            if (!token) return;
+            try {
+                const res = await fetch('/api/auth?action=me', { headers: { 'Authorization': 'Bearer ' + token } });
                 if (res.ok) {
                     const user = await res.json();
                     loadApp(user);
@@ -262,13 +365,23 @@ async function submitAuth() {
             document.getElementById('ui-role').innerText = user.role;
             document.getElementById('ui-quota').innerText = user.quota;
             
-            if (user.role === 'OWNER') {
+            // Munculin panel & tema khusus OWNER
+            if (user.role === 'OWNER' || user.role === 'ADMIN') {
                 document.getElementById('owner-panel').style.display = 'block';
+                if (user.role === 'ADMIN') {
+                    const roleSelect = document.getElementById('target-role');
+                    for (let i = 0; i < roleSelect.options.length; i++) {
+                        if (roleSelect.options[i].value === 'ADMIN') { roleSelect.remove(i); break; }
+                    }
+                }
+            }
+            if (user.role === 'OWNER') {
+                document.getElementById('owner-themes').style.display = 'block';
             }
         }
 
         async function logout() {
-            await fetch('/api/auth/logout', { method: 'POST' });
+            localStorage.removeItem('am_token');
             location.reload();
         }
 
@@ -278,6 +391,7 @@ async function submitAuth() {
             document.getElementById('page-' + pageId).classList.add('active');
             navElement.classList.add('active');
             if(pageId === 'premium') checkSession(); 
+            if(pageId === 'menu') loadUserList(); 
         }
 
         function showStatus(msg, type) {
@@ -286,61 +400,72 @@ async function submitAuth() {
             box.innerText = msg;
         }
 
-async function sendLink() {
-    const email = document.getElementById('email').value;
-    if (!email) return showStatus('Email wajib diisi!', 'error');
-    showStatus('Mengirim...', 'success');
+        async function sendLink() {
+            const email = document.getElementById('email').value;
+            if (!email) return showStatus('Email wajib diisi!', 'error');
+            showStatus('Memproses...', 'success');
 
-    try {
-        const token = localStorage.getItem('am_token');
-        const res = await fetch('/api/bypass', {
-            method: 'POST', 
-            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
-            body: JSON.stringify({ action: 'send', email })
-        });
-        const data = await res.json();
-        
-        if (res.ok) {
-            // Simpan cookie dan fp ke browser
-            localStorage.setItem('am_cookie', data.cookie);
-            localStorage.setItem('am_fp', data.fp);
-            showStatus('Berhasil! Cek inbox/spam email lo.', 'success');
-        } else {
-            showStatus('Gagal: ' + data.error, 'error');
+            try {
+                const token = localStorage.getItem('am_token');
+                const res = await fetch('/api/bypass', {
+                    method: 'POST', 
+                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                    body: JSON.stringify({ action: 'send', email })
+                });
+                const data = await res.json();
+                
+                if (res.ok) showStatus('Berhasil! Cek inbox/spam email lo.', 'success');
+                else showStatus('Gagal: ' + data.error, 'error');
+            } catch (e) { showStatus('Koneksi gagal.', 'error'); }
         }
-    } catch (e) { showStatus('Koneksi gagal.', 'error'); }
-}
-        
+
         async function activate() {
-    const email = document.getElementById('email').value;
-    const link = document.getElementById('link').value;
-    if (!email || !link) return showStatus('Isi email dan link!', 'error');
-    
-    const cookie = localStorage.getItem('am_cookie');
-    const fp = localStorage.getItem('am_fp');
-    
-    if (!cookie || !fp) return showStatus('Sesi habis. Klik "Kirim Magic Link" dulu.', 'error');
+            const email = document.getElementById('email').value;
+            const link = document.getElementById('link').value;
+            if (!email || !link) return showStatus('Isi email dan link!', 'error');
 
-    showStatus('Memproses...', 'success');
-    try {
-        const token = localStorage.getItem('am_token');
-        const res = await fetch('/api/bypass', {
-            method: 'POST', 
-            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
-            body: JSON.stringify({ action: 'activate', email, magicLink: link, cookie, fp })
-        });
-        const data = await res.json();
-        
-        if (res.ok) {
-            showStatus(`SUKSES! Premium Aktif untuk ${data.userData?.email || email}.`, 'success');
-        } else {
-            showStatus('Gagal: ' + data.error, 'error');
-        }
-    } catch (e) { showStatus('Koneksi gagal.', 'error'); }
+            showStatus('Memproses aktivasi...', 'success');
+            try {
+                const token = localStorage.getItem('am_token');
+                const res = await fetch('/api/bypass', {
+                    method: 'POST', 
+                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                    body: JSON.stringify({ action: 'activate', email, magicLink: link })
+                });
+                const data = await res.json();
+                
+                if (res.ok) {
+                    showStatus('SUKSES! Premium Aktif.', 'success');
+                    checkSession(); 
+                } else {
+                    showStatus('Gagal: ' + data.error, 'error');
+                }
+            } catch (e) { showStatus('Koneksi gagal.', 'error'); }
         }
 
-        
-        // --- OWNER LOGIC ---
+        async function loadUserList() {
+            const container = document.getElementById('user-list-container');
+            if (!container) return;
+            try {
+                const token = localStorage.getItem('am_token');
+                const res = await fetch('/api/users', { headers: { 'Authorization': 'Bearer ' + token } });
+                if (!res.ok) return;
+                const users = await res.json();
+                
+                container.innerHTML = ''; 
+                users.forEach(u => {
+                    let badgeColor = u.role === 'OWNER' ? '#fbbf24' : (u.role === 'ADMIN' ? '#ef4444' : (u.role === 'VIP' ? '#8b5cf6' : '#94a3b8'));
+                    const row = document.createElement('div');
+                    row.className = 'user-list-item';
+                    row.innerHTML = `
+                        <div style="font-weight: 700; font-size: 14px;">${u.username}</div>
+                        <div style="font-size: 10px; font-weight: 800; padding: 4px 10px; border-radius: 8px; background: ${badgeColor}22; color: ${badgeColor}; border: 1px solid ${badgeColor}55;">${u.role}</div>
+                    `;
+                    container.appendChild(row);
+                });
+            } catch (e) { container.innerHTML = '<p style="color:red; font-size:12px; text-align:center;">Gagal memuat user.</p>'; }
+        }
+
         async function updateUser() {
             const targetUsername = document.getElementById('target-user').value;
             const newRole = document.getElementById('target-role').value;
@@ -350,39 +475,44 @@ async function sendLink() {
             msgBox.className = 'alert'; 
 
             try {
-                const res = await fetch('/api/owner/set-role', {
-                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                const token = localStorage.getItem('am_token');
+                const res = await fetch('/api/users', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
                     body: JSON.stringify({ targetUsername, newRole })
                 });
                 const data = await res.json();
                 msgBox.className = 'alert ' + (res.ok ? 'success' : 'error');
-                msgBox.innerText = res.ok ? 'Berhasil update role!' : data.error;
-            } catch (e) {
-                msgBox.className = 'alert error'; msgBox.innerText = 'Koneksi gagal';
-            }
+                msgBox.innerText = res.ok ? 'Berhasil update!' : data.error;
+                if (res.ok) loadUserList();
+            } catch (e) { msgBox.className = 'alert error'; msgBox.innerText = 'Koneksi gagal'; }
         }
 
-        // --- THEME LOGIC ---
         function setTheme(themeName) {
             const root = document.documentElement;
-            if (themeName === 'emerald') {
-                root.style.setProperty('--primary', '#10b981');
-                root.style.setProperty('--primary-glow', 'rgba(16, 185, 129, 0.3)');
-            } else if (themeName === 'purple') {
-                root.style.setProperty('--primary', '#8b5cf6');
-                root.style.setProperty('--primary-glow', 'rgba(139, 92, 246, 0.3)');
-            } else if (themeName === 'crimson') {
-                root.style.setProperty('--primary', '#ef4444');
-                root.style.setProperty('--primary-glow', 'rgba(239, 68, 68, 0.3)');
-            } else if (themeName === 'ocean') {
-                root.style.setProperty('--primary', '#3b82f6');
-                root.style.setProperty('--primary-glow', 'rgba(59, 130, 246, 0.3)');
-            }
             
-            fetch('/api/auth/theme', {
-                method: 'POST', headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ theme: themeName })
-            });
+            // Reset background gradien ke default dulu tiap ganti tema
+            root.style.setProperty('--bg-gradient', 'radial-gradient(circle at 50% -20%, rgba(255,255,255,0.05) 0%, transparent 60%)');
+
+            if (themeName === 'emerald') { 
+                root.style.setProperty('--primary', '#10b981'); 
+                root.style.setProperty('--primary-glow', 'rgba(16, 185, 129, 0.4)'); 
+                root.style.setProperty('--bg-gradient', 'radial-gradient(circle at 50% -20%, rgba(16, 185, 129, 0.15) 0%, transparent 60%)');
+            }
+            else if (themeName === 'purple') { root.style.setProperty('--primary', '#8b5cf6'); root.style.setProperty('--primary-glow', 'rgba(139, 92, 246, 0.4)'); }
+            else if (themeName === 'crimson') { root.style.setProperty('--primary', '#ef4444'); root.style.setProperty('--primary-glow', 'rgba(239, 68, 68, 0.4)'); }
+            else if (themeName === 'ocean') { root.style.setProperty('--primary', '#3b82f6'); root.style.setProperty('--primary-glow', 'rgba(59, 130, 246, 0.4)'); }
+            
+            // TEMA OWNER
+            else if (themeName === 'cyberglism') {
+                root.style.setProperty('--primary', '#00ffff'); // Cyan
+                root.style.setProperty('--primary-glow', 'rgba(255, 0, 255, 0.5)'); // Magenta Glow
+                root.style.setProperty('--bg-gradient', 'radial-gradient(circle at 50% -20%, rgba(255, 0, 255, 0.2) 0%, transparent 60%)');
+            } 
+            else if (themeName === 'gangster') {
+                root.style.setProperty('--primary', '#ff0000'); // Blood Red
+                root.style.setProperty('--primary-glow', 'rgba(255, 0, 0, 0.4)'); 
+                root.style.setProperty('--bg-gradient', 'radial-gradient(circle at 50% -20%, rgba(255, 0, 0, 0.15) 0%, transparent 60%)');
+            }
         }
 
         checkSession();
