@@ -20,18 +20,51 @@ module.exports = async (req, res) => {
         return res.status(403).json({ error: 'Akses ditolak' });
     }
 
+    // 1. Ambil Daftar User
     if (req.method === 'GET') {
         const { data: users } = await supabase.from('users').select('id, username, role, quota');
         return res.json(users);
     }
 
+    // 2. Update Role User
     if (req.method === 'POST') {
-        const { targetId, newRole } = req.body;
+        const { targetUsername, newRole } = req.body;
+
+        if (!targetUsername || !newRole) {
+            return res.status(400).json({ error: 'Data tidak lengkap' });
+        }
+
+        // Cek target user di database
+        const { data: targetUser, error: findError } = await supabase
+            .from('users')
+            .select('role')
+            .eq('username', targetUsername)
+            .single();
+
+        if (findError || !targetUser) {
+            return res.status(404).json({ error: 'User tidak ditemukan' });
+        }
+
+        // Aturan: Tidak bisa ubah Owner
+        if (targetUser.role === 'OWNER') {
+            return res.status(400).json({ error: 'Tidak bisa mengubah Owner' });
+        }
+
+        // Aturan: Admin tidak bisa mengangkat Admin baru
         if (requester.role === 'ADMIN' && newRole === 'ADMIN') {
             return res.status(403).json({ error: 'Admin tidak bisa mengangkat Admin' });
         }
-        const { error } = await supabase.from('users').update({ role: newRole }).eq('id', targetId);
-        if (error) return res.status(500).json({ error: 'Gagal update' });
+
+        // Proses update di database
+        const { error: updateError } = await supabase
+            .from('users')
+            .update({ role: newRole })
+            .eq('username', targetUsername);
+
+        if (updateError) {
+            return res.status(500).json({ error: updateError.message });
+        }
+
         return res.json({ ok: true });
     }
 };
