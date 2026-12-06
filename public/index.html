@@ -20,6 +20,9 @@
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; -webkit-tap-highlight-color: transparent; }
+        
+        /* SMOOTH SCROLL */
+        html { scroll-behavior: smooth; }
 
         body { 
             background-color: var(--bg-base); 
@@ -32,42 +35,69 @@
             transition: background-image 0.5s ease;
         }
 
+        /* HEADER ANIMASI MASUK */
         header { 
             display: flex; justify-content: space-between; align-items: center; 
             padding: 24px 20px; position: sticky; top: 0; z-index: 10; 
             background: rgba(5, 5, 5, 0.7); backdrop-filter: blur(20px); border-bottom: 1px solid var(--border);
+            animation: slideDown 0.5s ease-out;
         }
-        .brand h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; }
+        .brand h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; transition: 0.3s; }
+        .brand h1:hover { letter-spacing: 1px; color: var(--primary); }
         .brand h1 span { color: var(--primary); }
         .brand p { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 2px; margin-top: 2px; }
         .profile-badge { 
             width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(0,0,0,0)); 
             border: 1px solid var(--primary); display: flex; align-items: center; justify-content: center; 
             font-weight: 800; color: var(--primary); cursor: pointer; box-shadow: 0 0 15px var(--primary-glow);
+            transition: transform 0.2s, box-shadow 0.2s;
         }
+        .profile-badge:active { transform: scale(0.9) rotate(90deg); box-shadow: 0 0 0 var(--primary-glow); }
 
-        .page-container { padding: 24px 20px; animation: fadeIn 0.4s ease-out; }
-        .page { display: none; } .page.active { display: block; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-
+        /* TRANSISI HALAMAN */
+        .page-container { padding: 24px 20px; }
+        .page { display: none; animation: slideUpFade 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+        .page.active { display: block; }
+        
+        /* ANIMASI CARD */
         .card { 
             background: var(--bg-surface); backdrop-filter: blur(20px); border: 1px solid var(--border); 
             border-radius: 24px; padding: 24px; margin-bottom: 20px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
             position: relative; overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
         }
+        .card:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6); }
         .card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent); }
 
         .card h3 { font-size: 18px; font-weight: 700; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; }
         .badge { font-size: 10px; padding: 4px 12px; border-radius: 20px; background: rgba(255, 255, 255, 0.1); color: var(--primary); font-weight: 800; border: 1px solid var(--primary); box-shadow: 0 0 10px var(--primary-glow); }
         .desc { font-size: 13px; color: var(--text-muted); margin-bottom: 24px; line-height: 1.6; }
         
-        .input-group { margin-bottom: 20px; }
-        .input-group label { display: block; font-size: 11px; color: var(--text-muted); margin-bottom: 8px; font-weight: 700; letter-spacing: 1px; }
-        .input-group input, .input-group select { width: 100%; padding: 16px 18px; border-radius: 16px; border: 1px solid var(--border); background: var(--bg-input); color: #fff; font-size: 15px; font-weight: 500; outline: none; transition: all 0.3s; }
-        .input-group input:focus, .input-group select:focus { border-color: var(--primary); box-shadow: 0 0 0 4px var(--primary-glow); background: #000; }
+        /* FORM & INPUT */
+        .input-group { margin-bottom: 20px; position: relative; }
+        .input-group label { display: block; font-size: 11px; color: var(--text-muted); margin-bottom: 8px; font-weight: 700; letter-spacing: 1px; transition: 0.3s; }
+        .input-group input, .input-group select { 
+            width: 100%; padding: 16px 18px; border-radius: 16px; border: 1px solid var(--border); 
+            background: var(--bg-input); color: #fff; font-size: 15px; font-weight: 500; outline: none; 
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); 
+        }
+        .input-group input:focus, .input-group select:focus { 
+            border-color: var(--primary); box-shadow: 0 0 0 4px var(--primary-glow); background: #000; transform: scale(1.01);
+        }
         
-        .btn { width: 100%; padding: 16px; border-radius: 16px; border: none; background: var(--primary); color: #000; font-weight: 800; font-size: 15px; cursor: pointer; transition: all 0.2s; box-shadow: 0 6px 20px var(--primary-glow); display: flex; justify-content: center; align-items: center; gap: 8px; }
+        /* BUTTON ANIMASI */
+        .btn { 
+            width: 100%; padding: 16px; border-radius: 16px; border: none; 
+            background: var(--primary); color: #000; font-weight: 800; font-size: 15px; 
+            cursor: pointer; transition: all 0.2s ease; 
+            box-shadow: 0 6px 20px var(--primary-glow);
+            display: flex; justify-content: center; align-items: center; gap: 8px;
+            position: relative; overflow: hidden;
+        }
+        .btn::after { content: ''; position: absolute; top: 50%; left: 50%; width: 300px; height: 300px; background: rgba(255,255,255,0.2); border-radius: 50%; transform: translate(-50%, -50%) scale(0); opacity: 0; transition: transform 0.4s, opacity 0.4s; }
+        .btn:active::after { transform: translate(-50%, -50%) scale(1); opacity: 1; transition: 0s; }
         .btn:active { transform: scale(0.96); box-shadow: 0 2px 10px var(--primary-glow); }
+        
         .btn-secondary { background: rgba(255,255,255,0.05); border: 1px solid var(--border); color: var(--text-main); box-shadow: none; margin-top: 12px; }
         .btn-secondary:active { background: rgba(255,255,255,0.1); }
 
@@ -78,54 +108,50 @@
             border: 1px solid rgba(255,255,255,0.1); border-radius: 30px; 
             display: flex; justify-content: space-around; align-items: center; padding: 10px 10px; z-index: 100; 
             box-shadow: 0 15px 35px rgba(0,0,0,0.8);
+            animation: slideUp 0.5s ease-out 0.2s both;
         }
         
         .nav-item { 
             display: flex; flex-direction: column; align-items: center; gap: 4px; 
             color: var(--text-muted); font-size: 10px; font-weight: 700; 
-            cursor: pointer; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); flex: 1; 
+            cursor: pointer; transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); flex: 1; 
         }
         .nav-item.active { color: var(--primary); transform: translateY(-2px); text-shadow: 0 0 10px var(--primary-glow); }
-        .nav-icon { font-size: 20px; filter: grayscale(100%) opacity(0.4); transition: all 0.3s; }
-        .nav-item.active .nav-icon { filter: grayscale(0%) opacity(1); }
+        .nav-icon { font-size: 20px; filter: grayscale(100%) opacity(0.4); transition: all 0.4s; }
+        .nav-item.active .nav-icon { filter: grayscale(0%) opacity(1); transform: scale(1.1); }
 
         /* MENU SETTING TENGAH (FAB STYLE) */
-        .nav-item.center-menu {
-            transform: translateY(-20px);
-            flex: 0 0 60px;
-            justify-content: center;
-        }
+        .nav-item.center-menu { transform: translateY(-20px); flex: 0 0 60px; justify-content: center; }
         .nav-item.center-menu .nav-icon {
-            font-size: 28px;
-            background: var(--primary);
-            color: #000;
-            width: 60px; height: 60px;
-            display: flex; align-items: center; justify-content: center;
-            border-radius: 50%;
-            box-shadow: 0 8px 25px var(--primary-glow);
-            filter: none;
-            border: 4px solid var(--bg-base);
-            transition: all 0.3s;
+            font-size: 28px; background: var(--primary); color: #000;
+            width: 60px; height: 60px; display: flex; align-items: center; justify-content: center;
+            border-radius: 50%; box-shadow: 0 8px 25px var(--primary-glow);
+            filter: none; border: 4px solid var(--bg-base); transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
         }
-        .nav-item.center-menu.active .nav-icon {
-            transform: scale(1.1) rotate(90deg);
-            box-shadow: 0 0 30px var(--primary-glow);
-        }
+        .nav-item.center-menu.active .nav-icon { transform: scale(1.1) rotate(90deg); box-shadow: 0 0 30px var(--primary-glow); }
         .nav-item.center-menu .nav-text { display: none; }
 
-        .alert { padding: 16px; border-radius: 16px; font-size: 13px; margin-top: 20px; display: none; text-align: center; font-weight: 700; }
+        /* ALERTS */
+        .alert { padding: 16px; border-radius: 16px; font-size: 13px; margin-top: 20px; display: none; text-align: center; font-weight: 700; animation: popIn 0.3s ease-out; }
         .alert.error { background: rgba(239, 68, 68, 0.1); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.3); display: block; }
         .alert.success { background: rgba(16, 185, 129, 0.1); color: var(--primary); border: 1px solid var(--primary); display: block; box-shadow: 0 0 20px var(--primary-glow); }
 
-        .user-list-item { display: flex; justify-content: space-between; align-items: center; padding: 12px; border-bottom: 1px solid rgba(255,255,255,0.05); }
-        .theme-btn { padding: 14px; border-radius: 14px; border: none; font-weight: 800; cursor: pointer; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.5); transition: transform 0.2s; }
+        .user-list-item { display: flex; justify-content: space-between; align-items: center; padding: 12px; border-bottom: 1px solid rgba(255,255,255,0.05); transition: background 0.2s; }
+        .user-list-item:hover { background: rgba(255,255,255,0.02); }
+        .theme-btn { padding: 14px; border-radius: 14px; border: none; font-weight: 800; cursor: pointer; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.5); transition: transform 0.2s, box-shadow 0.2s; }
         .theme-btn:active { transform: scale(0.95); }
+
+        /* KEYFRAMES ANIMASI */
+        @keyframes slideDown { from { transform: translateY(-100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        @keyframes slideUp { from { transform: translateY(100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        @keyframes slideUpFade { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        @keyframes popIn { 0% { transform: scale(0.9); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
     </style>
 </head>
 <body>
 
     <!-- LAYAR LOGIN / REGISTER -->
-    <div id="auth-screen" style="display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; animation: fadeIn 0.4s;">
+    <div id="auth-screen" style="display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; animation: slideUpFade 0.6s ease-out;">
         <div class="card" style="width: 100%; max-width: 400px; padding: 32px;">
             <h2 id="auth-title" style="text-align: center; font-size: 28px; font-weight: 800; margin-bottom: 8px; color: var(--primary);">Welcome Back</h2>
             <p id="auth-subtitle" style="text-align: center; color: var(--text-muted); font-size: 14px; margin-bottom: 30px;">Login untuk mengakses AM PREM GENE</p>
@@ -230,16 +256,8 @@
                 <div class="card" style="text-align: center; padding: 40px 20px;">
                     <h3>Beri Rating</h3>
                     <p class="desc" style="text-align: center;">Seberapa puas lo pakai AM PREM GENE?</p>
-                    <div style="font-size: 40px; margin: 20px 0; color: var(--primary); filter: drop-shadow(0 0 10px var(--primary-glow));">★★★★★</div>
+                    <div style="font-size: 40px; margin: 20px 0; color: var(--primary); filter: drop-shadow(0 0 10px var(--primary-glow)); transition: transform 0.2s;">★★★★★</div>
                     <button class="btn btn-secondary">Kirim Ulasan</button>
-                </div>
-            </div>
-
-            <!-- ROOM -->
-            <div id="page-room" class="page">
-                <div class="card" style="height: 250px; display: flex; flex-direction: column; justify-content: center; align-items: center;">
-                    <h3>Live Chat</h3>
-                    <p class="desc" style="text-align: center;">Fitur chat sedang dikembangkan.<br>Owner Theo akan segera hadir.</p>
                 </div>
             </div>
 
@@ -306,7 +324,6 @@
                 <span class="nav-icon">🏠</span><span>Beranda</span>
             </div>
             
-            <!-- MENU TENGAH -->
             <div class="nav-item center-menu" onclick="switchPage('menu', this)">
                 <span class="nav-icon">⚙️</span>
             </div>
@@ -331,6 +348,9 @@
             document.getElementById('btn-auth-submit').innerText = isLoginMode ? 'Login' : 'Daftar';
             document.getElementById('btn-auth-switch').innerText = isLoginMode ? 'Belum punya akun? Daftar' : 'Sudah punya akun? Login';
             document.getElementById('auth-alert').className = 'alert';
+            // Animasi form ganti
+            document.querySelector('#auth-screen .card').style.animation = 'popIn 0.3s ease-out';
+            setTimeout(() => document.querySelector('#auth-screen .card').style.animation = '', 300);
         }
 
         async function submitAuth() {
@@ -413,7 +433,10 @@
 
         function showStatus(msg, type, boxId = 'status-box') {
             const box = document.getElementById(boxId);
-            if(box) { box.className = 'alert ' + type; box.innerText = msg; }
+            if(box) { 
+                box.className = 'alert ' + type; 
+                box.innerText = msg; 
+            }
         }
 
         // FITUR AUTO GENERATE (TEMP MAIL)
@@ -539,8 +562,8 @@
                         row.innerHTML = `
                             <div style="font-size: 12px;">Admin <b>${req.admin_username}</b> minta VIP untuk <b>${req.target_username}</b></div>
                             <div style="display: flex; gap: 5px;">
-                                <button onclick="respondRequest(${req.id}, 'approve')" style="background: #10b981; color: #000; border: none; padding: 4px 8px; border-radius: 4px; font-weight: bold; cursor: pointer;">✓</button>
-                                <button onclick="respondRequest(${req.id}, 'reject')" style="background: #ef4444; color: #fff; border: none; padding: 4px 8px; border-radius: 4px; font-weight: bold; cursor: pointer;">X</button>
+                                <button onclick="respondRequest(${req.id}, 'approve')" style="background: #10b981; color: #000; border: none; padding: 4px 8px; border-radius: 4px; font-weight: bold; cursor: pointer; transition: 0.2s;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">✓</button>
+                                <button onclick="respondRequest(${req.id}, 'reject')" style="background: #ef4444; color: #fff; border: none; padding: 4px 8px; border-radius: 4px; font-weight: bold; cursor: pointer; transition: 0.2s;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">X</button>
                             </div>
                         `;
                         appList.appendChild(row);
