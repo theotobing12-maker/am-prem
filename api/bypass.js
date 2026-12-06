@@ -23,31 +23,20 @@ module.exports = async (req, res) => {
 
     // 1. ENDPOINT BIKIN EMAIL SEMENTARA (FIXED)
     if (action === 'create-temp-mail') {
-        try {
-            const url = `${BASE_URL}/api/tempemail?key=${RIZKY_API_KEY}`;
-            const { data } = await axios.get(url);
-            
-            // Perhatiin: Email ada di dalam data.result.email
-            if (data && data.status === true && data.result && data.result.email) {
-                res.json({ ok: true, email: data.result.email });
-            } else {
-                res.status(400).json({ error: 'API Rizkyrohan gagal bikin email' });
-            }
-        } catch (e) {
-            res.status(500).json({ error: 'Koneksi ke server API gagal' });
+    try {
+        const url = `${BASE_URL}/api/tempemail?key=${RIZKY_API_KEY}`;
+        const { data } = await axios.get(url);
+        
+        if (data && data.status === true && data.result && data.result.email) {
+            res.json({ ok: true, email: data.result.email });
+        } else {
+            // KASIH TAU EROR ASLINYA DARI SERVER RIZKYROHAN
+            res.status(400).json({ error: 'Gagal dari API: ' + JSON.stringify(data) });
         }
-    } 
-    
-    // 2. ENDPOINT CEK EMAIL SEMENTARA
-    else if (action === 'check-temp-mail') {
-        try {
-            const url = `${BASE_URL}/api/tempgmail-check?key=${RIZKY_API_KEY}&email=${encodeURIComponent(email)}&wait=true`;
-            const { data } = await axios.get(url);
-            res.json(data);
-        } catch (e) {
-            res.status(500).json({ error: 'Gagal cek email' });
-        }
+    } catch (e) {
+        res.status(500).json({ error: 'Koneksi gagal: ' + e.message });
     }
+} 
 
     // 3. ENDPOINT KIRIM EMAIL
     else if (action === 'send') {
