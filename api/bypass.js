@@ -1,18 +1,18 @@
 const axios = require('axios');
 const jwt = require('jsonwebtoken');
-const { createClient } = require('@supabase/supabase-js'); // Tambahin ini
+const { createClient } = require('@supabase/supabase-js');
 
 const JWT_SECRET = process.env.JWT_SECRET || 'rahasia-negara';
 const RIZKY_API_KEY = 'rohanac2ee24514419dcd'; 
 const BASE_URL = 'https://rizkyrohan.ai.id'; 
-const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_KEY); // Tambahin ini
+const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_KEY);
 
 module.exports = async (req, res) => {
     res.setHeader('Access-Control-Allow-Origin', '*');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
     if (req.method === 'OPTIONS') return res.status(200).end();
 
-    // Cek Login
+    // 1. Cek Login User
     const token = req.headers.authorization?.split(' ')[1];
     if (!token) return res.status(401).json({ error: 'No token' });
     
@@ -21,24 +21,30 @@ module.exports = async (req, res) => {
 
     const { action, email, link: magicLink } = req.body;
 
-    // 1. ENDPOINT KIRIM EMAIL
-    if (action === 'send') {
-        // 3. ENDPOINT BIKIN EMAIL SEMENTARA
-else if (action === 'create-temp-mail') {
-    try {
-        const url = `${BASE_URL}/api/tempgmail-create?key=${RIZKY_API_KEY}`;
-        const { data } = await axios.get(url);
-        res.json(data);
-    } catch (e) { res.status(500).json({ error: 'Gagal bikin email' }); }
-}
-// 4. ENDPOINT CEK EMAIL SEMENTARA
-else if (action === 'check-temp-mail') {
-    try {
-        const url = `${BASE_URL}/api/tempgmail-check?key=${RIZKY_API_KEY}&email=${encodeURIComponent(email)}&wait=true`;
-        const { data } = await axios.get(url);
-        res.json(data);
-    } catch (e) { res.status(500).json({ error: 'Gagal cek email' }); }
-}
+    // 2. Endpoint Bikin Email Sementara (Temp Mail)
+    if (action === 'create-temp-mail') {
+        try {
+            const url = `${BASE_URL}/api/tempgmail-create?key=${RIZKY_API_KEY}`;
+            const { data } = await axios.get(url);
+            res.json(data);
+        } catch (e) {
+            res.status(500).json({ error: 'Gagal bikin email sementara dari server API' });
+        }
+    } 
+    
+    // 3. Endpoint Cek Pesan Email Sementara
+    else if (action === 'check-temp-mail') {
+        try {
+            const url = `${BASE_URL}/api/tempgmail-check?key=${RIZKY_API_KEY}&email=${encodeURIComponent(email)}&wait=true`;
+            const { data } = await axios.get(url);
+            res.json(data);
+        } catch (e) {
+            res.status(500).json({ error: 'Gagal cek email sementara' });
+        }
+    }
+
+    // 4. Endpoint Kirim Link Manual
+    else if (action === 'send') {
         try {
             const url = `${BASE_URL}/api/am-send2?key=${RIZKY_API_KEY}&email=${encodeURIComponent(email)}`;
             const { data } = await axios.get(url);
@@ -53,7 +59,7 @@ else if (action === 'check-temp-mail') {
         }
     } 
     
-    // 2. ENDPOINT AKTIVASI PREMIUM + CEK KUOTA
+    // 5. Endpoint Aktivasi Premium + Cek Kuota
     else if (action === 'activate') {
         try {
             // Ambil data user terbaru dari Supabase
