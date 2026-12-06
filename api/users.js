@@ -20,51 +20,51 @@ module.exports = async (req, res) => {
         return res.status(403).json({ error: 'Akses ditolak' });
     }
 
-    // 1. Ambil Daftar User
+    // GET: Ambil daftar user & request approval
     if (req.method === 'GET') {
         const { data: users } = await supabase.from('users').select('id, username, role, quota');
-        return res.json(users);
+        const { data: requests } = await supabase.from('vip_requests').select('*').eq('status', 'PENDING');
+        return res.json({ users, requests: requests || [] });
     }
 
-    // 2. Update Role User
+    // POST: Update Role
     if (req.method === 'POST') {
-        const { targetUsername, newRole } = req.body;
+        const { action, targetUsername, newRole, requestId } = req.body;
 
-        if (!targetUsername || !newRole) {
-            return res.status(400).json({ error: 'Data tidak lengkap' });
+        // 1. APPROVE / REJECT DARI OWNER
+        if (action === 'approve' || action === 'reject') {
+            if (requester.role !== 'OWNER') return res.status(403).json({ error: 'Hanya Owner yang bisa approve' });
+            
+            const { data: reqData } = await supabase.from('vip_requests').select('*').eq('id', requestId).single();
+            if (!reqData) return res.status(404).json({ error: 'Request tidak ada' });
+
+            if (action === 'approve') {
+                await supabase.from('users').update({ role: 'VIP', quota: 9999 }).eq('username', reqData.target_username);
+            }
+            await supabase.from('vip_requests').update({ status: action === 'approve' ? 'APPROVED' : 'REJECTED' }).eq('id', requestId);
+            return res.json({ ok: true });
         }
 
-        // Cek target user di database
-        const { data: targetUser, error: findError } = await supabase
-            .from('users')
-            .select('role')
-            .eq('username', targetUsername)
-            .single();
+        // 2. UPDATE ROLE MANUAL
+        if (!targetUsername || !newRole) return res.status(400).json({ error: 'Data tidak lengkap' });
 
-        if (findError || !targetUser) {
-            return res.status(404).json({ error: 'User tidak ditemukan' });
+        const { data: targetUser } = await supabase.from('users').select('role').eq('username', targetUsername).single();
+        if (!targetUser) return res.status(404).json({ error: 'User tidak ditemukan' });
+        if (targetUser.role === 'OWNER') return res.status(400).json({ error: 'Tidak bisa mengubah Owner' });
+
+        // Kalau ADMIN mau ngangkat VIP, masukin ke antrean (nggak langsung berubah)
+        if (requester.role === 'ADMIN' && newRole === 'VIP') {
+            await supabase.from('vip_requests').insert([{ admin_username: requester.username, target_username: targetUsername }]);
+            return res.json({ ok: true, message: 'Request VIP terkirim ke Owner untuk disetujui.' });
         }
 
-        // Aturan: Tidak bisa ubah Owner
-        if (targetUser.role === 'OWNER') {
-            return res.status(400).json({ error: 'Tidak bisa mengubah Owner' });
-        }
-
-        // Aturan: Admin tidak bisa mengangkat Admin baru
         if (requester.role === 'ADMIN' && newRole === 'ADMIN') {
             return res.status(403).json({ error: 'Admin tidak bisa mengangkat Admin' });
         }
 
-        // Proses update di database
-        const { error: updateError } = await supabase
-            .from('users')
-            .update({ role: newRole })
-            .eq('username', targetUsername);
-
-        if (updateError) {
-            return res.status(500).json({ error: updateError.message });
-        }
-
-        return res.json({ ok: true });
+        const { error } = await supabase.from('users').update({ role: newRole, quota: newRole === 'USER' ? 5 : 9999 }).eq('username', targetUsername);
+        if (error) return res.status(500).json({ error: error.message });
+        
+        return res.json({ ok: true, message: 'User berhasil diupdate' });
     }
 };
