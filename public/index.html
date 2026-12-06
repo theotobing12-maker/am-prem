@@ -71,14 +71,47 @@
         .btn-secondary { background: rgba(255,255,255,0.05); border: 1px solid var(--border); color: var(--text-main); box-shadow: none; margin-top: 12px; }
         .btn-secondary:active { background: rgba(255,255,255,0.1); }
 
+        /* BOTTOM NAVIGATION */
         .bottom-nav { 
-            position: fixed; bottom: 24px; left: 20px; right: 20px; background: rgba(15, 15, 15, 0.8); backdrop-filter: blur(24px); 
-            border: 1px solid rgba(255,255,255,0.1); border-radius: 28px; display: flex; justify-content: space-around; padding: 14px 10px; z-index: 100; box-shadow: 0 15px 35px rgba(0,0,0,0.8);
+            position: fixed; bottom: 20px; left: 20px; right: 20px; 
+            background: rgba(15, 15, 15, 0.85); backdrop-filter: blur(24px); 
+            border: 1px solid rgba(255,255,255,0.1); border-radius: 30px; 
+            display: flex; justify-content: space-around; align-items: center; padding: 10px 10px; z-index: 100; 
+            box-shadow: 0 15px 35px rgba(0,0,0,0.8);
         }
-        .nav-item { display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--text-muted); font-size: 10px; font-weight: 700; cursor: pointer; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); flex: 1; }
-        .nav-item.active { color: var(--primary); transform: translateY(-4px); text-shadow: 0 0 10px var(--primary-glow); }
+        
+        .nav-item { 
+            display: flex; flex-direction: column; align-items: center; gap: 4px; 
+            color: var(--text-muted); font-size: 10px; font-weight: 700; 
+            cursor: pointer; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); flex: 1; 
+        }
+        .nav-item.active { color: var(--primary); transform: translateY(-2px); text-shadow: 0 0 10px var(--primary-glow); }
         .nav-icon { font-size: 20px; filter: grayscale(100%) opacity(0.4); transition: all 0.3s; }
-        .nav-item.active .nav-icon { filter: grayscale(0%) opacity(1); transform: scale(1.1); }
+        .nav-item.active .nav-icon { filter: grayscale(0%) opacity(1); }
+
+        /* MENU SETTING TENGAH (FAB STYLE) */
+        .nav-item.center-menu {
+            transform: translateY(-20px);
+            flex: 0 0 60px;
+            justify-content: center;
+        }
+        .nav-item.center-menu .nav-icon {
+            font-size: 28px;
+            background: var(--primary);
+            color: #000;
+            width: 60px; height: 60px;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 50%;
+            box-shadow: 0 8px 25px var(--primary-glow);
+            filter: none;
+            border: 4px solid var(--bg-base);
+            transition: all 0.3s;
+        }
+        .nav-item.center-menu.active .nav-icon {
+            transform: scale(1.1) rotate(90deg);
+            box-shadow: 0 0 30px var(--primary-glow);
+        }
+        .nav-item.center-menu .nav-text { display: none; }
 
         .alert { padding: 16px; border-radius: 16px; font-size: 13px; margin-top: 20px; display: none; text-align: center; font-weight: 700; }
         .alert.error { background: rgba(239, 68, 68, 0.1); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.3); display: block; }
@@ -124,36 +157,40 @@
         </header>
 
         <div class="page-container">
-            <!-- BERANDA -->
-            <div id="page-beranda" class="page active">
+            <!-- AUTO GENERATE -->
+            <div id="page-auto" class="page active">
                 <div class="card">
-                    <h3>Generator Premium <span class="badge" id="badge-mode">MANUAL</span></h3>
-                    <p class="desc">Aktifkan premium otomatis tanpa buka Gmail, atau pakai email sendiri.</p>
+                    <h3>Auto Generate <span class="badge">PREMIUM</span></h3>
+                    <p class="desc">Buat email sementara dan aktifkan premium secara otomatis.</p>
+                    
+                    <div style="background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.3); padding: 16px; border-radius: 16px; margin-bottom: 24px;">
+                        <p style="font-size: 12px; color: #93c5fd; line-height: 1.5;">Klik tombol di bawah, sistem akan membuat email sementara, mengirim link, dan mengaktifkan premium secara otomatis.</p>
+                    </div>
 
-                    <!-- TOMBOL AUTO GENERATE (TEMP MAIL) -->
-                    <button class="btn" style="background: linear-gradient(45deg, #10b981, #3b82f6); margin-bottom: 25px; box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);" onclick="autoGenerate()">
-                        ⚡ Auto Generate Premium
+                    <button class="btn" style="background: linear-gradient(45deg, #10b981, #3b82f6); box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);" onclick="autoGenerate()">
+                        ⚡ Mulai Auto Generate
                     </button>
+                    <div id="status-box-auto" class="alert"></div>
+                </div>
+            </div>
 
-                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 20px;">
-                        <div style="flex: 1; height: 1px; background: var(--border);"></div>
-                        <span style="font-size: 11px; color: var(--text-muted); font-weight: 700;">ATAU MANUAL</span>
-                        <div style="flex: 1; height: 1px; background: var(--border);"></div>
+            <!-- BERANDA (MANUAL) -->
+            <div id="page-beranda" class="page">
+                <div class="card">
+                    <h3>Generator Premium <span class="badge">MANUAL</span></h3>
+                    <p class="desc">Masukkan email Alight Motion lo sendiri untuk mengaktifkan premium.</p>
+                    
+                    <div class="input-group">
+                        <label>EMAIL ALIGHT MOTION</label>
+                        <input type="email" id="email" placeholder="contoh@gmail.com">
                     </div>
+                    <button class="btn" onclick="sendLink()">Kirim Magic Link</button>
 
-                    <div id="manual-form">
-                        <div class="input-group">
-                            <label>EMAIL ALIGHT MOTION</label>
-                            <input type="email" id="email" placeholder="contoh@gmail.com">
-                        </div>
-                        <button class="btn btn-secondary" style="margin-top: 0;" onclick="sendLink()">Kirim Magic Link</button>
-
-                        <div class="input-group" style="margin-top: 25px;">
-                            <label>PASTE MAGIC LINK</label>
-                            <input type="text" id="link" placeholder="https://alightcreative.com/...">
-                        </div>
-                        <button class="btn btn-secondary" onclick="activate()">Aktifkan Premium</button>
+                    <div class="input-group" style="margin-top: 30px;">
+                        <label>PASTE MAGIC LINK</label>
+                        <input type="text" id="link" placeholder="https://alightcreative.com/...">
                     </div>
+                    <button class="btn btn-secondary" onclick="activate()">Aktifkan Premium</button>
                     <div id="status-box" class="alert"></div>
                 </div>
             </div>
@@ -179,11 +216,11 @@
                 <div class="card">
                     <h3>Cara Pakai</h3>
                     <p class="desc" style="line-height: 2;">
-                        <b>Auto Generate:</b> Klik tombol biru, tunggu proses selesai.<br>
+                        <b>Auto:</b> Pilih menu Auto, klik tombol biru.<br>
                         <b>Manual:</b><br>
                         1. Masukkan email Alight Motion.<br>
                         2. Cek inbox, copy link verifikasi panjang.<br>
-                        3. Paste di Beranda, klik Aktifkan Premium.
+                        3. Paste di Beranda, klik Aktifkan.
                     </p>
                 </div>
             </div>
@@ -206,7 +243,7 @@
                 </div>
             </div>
 
-            <!-- MENU & OWNER PANEL -->
+            <!-- MENU (TENGAH) & OWNER PANEL -->
             <div id="page-menu" class="page">
                 <div class="card">
                     <h3>Pengaturan Tema</h3>
@@ -227,7 +264,6 @@
                     </div>
                 </div>
 
-                <!-- PANEL KHUSUS OWNER & ADMIN -->
                 <div class="card" id="admin-panel" style="display: none; border-color: rgba(16, 185, 129, 0.3);">
                     <h3 style="color: var(--primary);">Admin Panel</h3>
                     
@@ -263,12 +299,24 @@
 
         <!-- BOTTOM NAV -->
         <nav class="bottom-nav">
-            <div class="nav-item active" onclick="switchPage('beranda', this)"><span class="nav-icon">🏠</span><span>Beranda</span></div>
-            <div class="nav-item" onclick="switchPage('premium', this)"><span class="nav-icon">💎</span><span>Premium</span></div>
-            <div class="nav-item" onclick="switchPage('panduan', this)"><span class="nav-icon">📖</span><span>Panduan</span></div>
-            <div class="nav-item" onclick="switchPage('rating', this)"><span class="nav-icon">⭐</span><span>Rating</span></div>
-            <div class="nav-item" onclick="switchPage('room', this)"><span class="nav-icon">💬</span><span>Room</span></div>
-            <div class="nav-item" onclick="switchPage('menu', this)"><span class="nav-icon">⚙️</span><span>Menu</span></div>
+            <div class="nav-item active" onclick="switchPage('auto', this)">
+                <span class="nav-icon">⚡</span><span>Auto</span>
+            </div>
+            <div class="nav-item" onclick="switchPage('beranda', this)">
+                <span class="nav-icon">🏠</span><span>Beranda</span>
+            </div>
+            
+            <!-- MENU TENGAH -->
+            <div class="nav-item center-menu" onclick="switchPage('menu', this)">
+                <span class="nav-icon">⚙️</span>
+            </div>
+            
+            <div class="nav-item" onclick="switchPage('panduan', this)">
+                <span class="nav-icon">📖</span><span>Panduan</span>
+            </div>
+            <div class="nav-item" onclick="switchPage('rating', this)">
+                <span class="nav-icon">⭐</span><span>Rating</span>
+            </div>
         </nav>
     </div>
 
@@ -363,16 +411,15 @@
             if(pageId === 'menu') loadUserList(); 
         }
 
-        function showStatus(msg, type) {
-            const box = document.getElementById('status-box');
-            box.className = 'alert ' + type;
-            box.innerText = msg;
+        function showStatus(msg, type, boxId = 'status-box') {
+            const box = document.getElementById(boxId);
+            if(box) { box.className = 'alert ' + type; box.innerText = msg; }
         }
 
         // FITUR AUTO GENERATE (TEMP MAIL)
         async function autoGenerate() {
             const token = localStorage.getItem('am_token');
-            showStatus('1. Membuat email sementara...', 'success');
+            showStatus('1. Membuat email sementara...', 'success', 'status-box-auto');
             
             try {
                 const resMail = await fetch('/api/bypass', {
@@ -380,15 +427,15 @@
                     body: JSON.stringify({ action: 'create-temp-mail' })
                 });
                 const dataMail = await resMail.json();
-                if (!dataMail.email) return showStatus('Gagal bikin email sementara.', 'error');
+                if (!dataMail.email) return showStatus('Gagal bikin email sementara.', 'error', 'status-box-auto');
 
-                showStatus(`2. Mengirim link ke ${dataMail.email}...`, 'success');
+                showStatus(`2. Mengirim link ke ${dataMail.email}...`, 'success', 'status-box-auto');
                 await fetch('/api/bypass', {
                     method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
                     body: JSON.stringify({ action: 'send', email: dataMail.email })
                 });
 
-                showStatus('3. Menunggu email masuk (10-30 detik)...', 'success');
+                showStatus('3. Menunggu email masuk (10-30 detik)...', 'success', 'status-box-auto');
                 const resCheck = await fetch('/api/bypass', {
                     method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
                     body: JSON.stringify({ action: 'check-temp-mail', email: dataMail.email })
@@ -396,9 +443,9 @@
                 const dataCheck = await resCheck.json();
                 
                 const match = JSON.stringify(dataCheck).match(/https:\/\/alight-creative\.firebaseapp\.com[^"\\]+/);
-                if (!match) return showStatus('Gagal menemukan link di email.', 'error');
+                if (!match) return showStatus('Gagal menemukan link di email.', 'error', 'status-box-auto');
 
-                showStatus('4. Mengaktifkan Premium...', 'success');
+                showStatus('4. Mengaktifkan Premium...', 'success', 'status-box-auto');
                 const resAct = await fetch('/api/bypass', {
                     method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
                     body: JSON.stringify({ action: 'activate', email: dataMail.email, magicLink: match[0] })
@@ -406,13 +453,13 @@
                 const dataAct = await resAct.json();
 
                 if (resAct.ok) {
-                    showStatus(`SUKSES! Premium aktif untuk ${dataMail.email}`, 'success');
+                    showStatus(`SUKSES! Premium aktif untuk ${dataMail.email}`, 'success', 'status-box-auto');
                     checkSession(); 
                 } else {
-                    showStatus('Gagal aktivasi: ' + dataAct.error, 'error');
+                    showStatus('Gagal aktivasi: ' + dataAct.error, 'error', 'status-box-auto');
                 }
             } catch (e) {
-                showStatus('Koneksi gagal / timeout.', 'error');
+                showStatus('Koneksi gagal / timeout.', 'error', 'status-box-auto');
             }
         }
 
