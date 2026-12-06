@@ -21,25 +21,8 @@ module.exports = async (req, res) => {
 
     const { action, email, link: magicLink } = req.body;
 
-    // 1. ENDPOINT BIKIN EMAIL SEMENTARA (FIXED)
-    if (action === 'create-temp-mail') {
-    try {
-        const url = `${BASE_URL}/api/tempemail?key=${RIZKY_API_KEY}`;
-        const { data } = await axios.get(url);
-        
-        if (data && data.status === true && data.result && data.result.email) {
-            res.json({ ok: true, email: data.result.email });
-        } else {
-            // KASIH TAU EROR ASLINYA DARI SERVER RIZKYROHAN
-            res.status(400).json({ error: 'Gagal dari API: ' + JSON.stringify(data) });
-        }
-    } catch (e) {
-        res.status(500).json({ error: 'Koneksi gagal: ' + e.message });
-    }
-} 
-
-    // 3. ENDPOINT KIRIM EMAIL
-    else if (action === 'send') {
+    // 1. ENDPOINT KIRIM EMAIL
+    if (action === 'send') {
         try {
             const url = `${BASE_URL}/api/am-send2?key=${RIZKY_API_KEY}&email=${encodeURIComponent(email)}`;
             const { data } = await axios.get(url);
@@ -54,20 +37,24 @@ module.exports = async (req, res) => {
         }
     } 
     
-    // 4. ENDPOINT AKTIVASI PREMIUM + CEK KUOTA
+    // 2. ENDPOINT AKTIVASI PREMIUM + CEK KUOTA
     else if (action === 'activate') {
         try {
+            // Ambil data user terbaru dari Supabase
             const { data: user } = await supabase.from('users').select('id, role, quota').eq('id', decoded.id).single();
             if (!user) return res.status(404).json({ error: 'User tidak ditemukan' });
 
+            // CEK KUOTA: Cuma ngeblokir kalau role-nya 'USER' dan kuotanya habis
             if (user.role === 'USER' && user.quota <= 0) {
                 return res.status(403).json({ error: 'Kuota habis! Silakan tunggu besok atau upgrade VIP.' });
             }
 
+            // Proses Aktivasi ke Rizkyrohan
             const url = `${BASE_URL}/api/am-verif2?key=${RIZKY_API_KEY}&email=${encodeURIComponent(email)}&link=${encodeURIComponent(magicLink)}`;
             const { data } = await axios.get(url);
             
             if (data && data.status === true) {
+                // Kalau sukses dan role-nya 'USER', potong kuotanya 1
                 if (user.role === 'USER') {
                     await supabase.from('users').update({ quota: user.quota - 1 }).eq('id', user.id);
                 }
@@ -81,4 +68,3 @@ module.exports = async (req, res) => {
         }
     }
 };
-update
