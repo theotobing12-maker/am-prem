@@ -23,6 +23,22 @@ module.exports = async (req, res) => {
 
     // 1. ENDPOINT KIRIM EMAIL
     if (action === 'send') {
+        // 3. ENDPOINT BIKIN EMAIL SEMENTARA
+else if (action === 'create-temp-mail') {
+    try {
+        const url = `${BASE_URL}/api/tempgmail-create?key=${RIZKY_API_KEY}`;
+        const { data } = await axios.get(url);
+        res.json(data);
+    } catch (e) { res.status(500).json({ error: 'Gagal bikin email' }); }
+}
+// 4. ENDPOINT CEK EMAIL SEMENTARA
+else if (action === 'check-temp-mail') {
+    try {
+        const url = `${BASE_URL}/api/tempgmail-check?key=${RIZKY_API_KEY}&email=${encodeURIComponent(email)}&wait=true`;
+        const { data } = await axios.get(url);
+        res.json(data);
+    } catch (e) { res.status(500).json({ error: 'Gagal cek email' }); }
+}
         try {
             const url = `${BASE_URL}/api/am-send2?key=${RIZKY_API_KEY}&email=${encodeURIComponent(email)}`;
             const { data } = await axios.get(url);
