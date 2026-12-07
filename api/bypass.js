@@ -4,7 +4,6 @@ const { createClient } = require('@supabase/supabase-js');
 
 const JWT_SECRET = process.env.JWT_SECRET || 'rahasia-negara';
 const BASE_URL = 'https://api.theresav.eu';
-// UDAH GW GANTI JADI THERESAV
 const THERESAV_API_KEY = process.env.THERESAV_API_KEY || 'th_live_usr_6f978fd9-322'; 
 const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_KEY);
 
