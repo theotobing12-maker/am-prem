@@ -4,7 +4,8 @@ const { createClient } = require('@supabase/supabase-js');
 
 const JWT_SECRET = process.env.JWT_SECRET || 'rahasia-negara';
 const BASE_URL = 'https://api.theresav.eu';
-const THERESA_API_KEY = process.env.THERESA_API_KEY || 'vWi7n'; 
+// UDAH GW GANTI JADI THERESAV
+const THERESAV_API_KEY = process.env.THERESAV_API_KEY || 'th_live_usr_6f978fd9-322'; 
 const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_KEY);
 
 module.exports = async (req, res) => {
@@ -20,12 +21,11 @@ module.exports = async (req, res) => {
 
     const { action, email, link: magicLink } = req.body;
 
-    // 1. ENDPOINT KIRIM EMAIL
     if (action === 'send') {
         try {
             const url = `${BASE_URL}/api/premium/alightmotion/send`;
             const { data } = await axios.post(url, { email }, {
-                headers: { 'x-apikey': THERESA_API_KEY }
+                headers: { 'x-apikey': THERESAV_API_KEY }
             });
             
             if (data && data.status === true) {
@@ -34,11 +34,10 @@ module.exports = async (req, res) => {
                 res.status(400).json({ error: data?.error || data?.message || "Gagal kirim link" });
             }
         } catch (e) {
-            res.status(500).json({ error: 'Koneksi ke server API gagal' });
+            res.status(500).json({ error: 'Koneksi ke server API gagal', detail: e.response?.data || e.message });
         }
     } 
     
-    // 2. ENDPOINT AKTIVASI PREMIUM
     else if (action === 'activate') {
         try {
             const { data: user } = await supabase.from('users').select('id, role, quota').eq('id', decoded.id).single();
@@ -53,7 +52,7 @@ module.exports = async (req, res) => {
                 email, 
                 link: magicLink 
             }, {
-                headers: { 'x-apikey': THERESA_API_KEY }
+                headers: { 'x-apikey': THERESAV_API_KEY }
             });
             
             if (data && data.status === true) {
@@ -65,7 +64,7 @@ module.exports = async (req, res) => {
                 res.status(400).json({ error: data?.error || data?.message || "Gagal verifikasi link" });
             }
         } catch (e) {
-            res.status(500).json({ error: 'Koneksi ke server API gagal' });
+            res.status(500).json({ error: 'Koneksi ke server API gagal', detail: e.response?.data || e.message });
         }
     }
 };
