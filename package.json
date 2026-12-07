@@ -1,13 +1,10 @@
 {
-  "name": "am-prem-gene",
+  "name": "nexora",
   "version": "1.0.0",
-  "main": "server.js",
   "dependencies": {
     "@supabase/supabase-js": "^2.39.0",
     "axios": "^1.7.9",
     "bcryptjs": "^2.4.3",
-    "cors": "^2.8.5",
-    "express": "^4.21.2",
     "jsonwebtoken": "^9.0.2"
   }
 }
